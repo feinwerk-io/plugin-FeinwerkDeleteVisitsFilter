@@ -22,9 +22,12 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     /** @var Setting */
     public $defaultBatchSize;
 
+    /** @var Setting */
+    public $visitorLogButton;
+
     protected function init()
     {
-        // The heading in General settings: the plugin's name with spaces, the same in every language (house rule).
+        // The heading in General settings: the plugin's name with spaces, the same in every language.
         $this->title = 'Feinwerk Delete Visits Filter';
 
         $this->backgroundTimeBudget = $this->makeSetting('backgroundTimeBudget', 300, FieldConfig::TYPE_INT, function (FieldConfig $field) {
@@ -55,6 +58,21 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
                     throw new \Exception(Piwik::translate('FeinwerkDeleteVisitsFilter_SettingDefaultBatchSizeInvalid'));
                 }
             };
+        });
+
+        $this->visitorLogButton = $this->makeVisitorLogButtonSetting();
+    }
+
+    /**
+     * The delete button at every visit of Matomo's Visits Log. System settings are for super users only, and the button
+     * is shown to super users only.
+     */
+    private function makeVisitorLogButtonSetting(): Setting
+    {
+        return $this->makeSetting('visitorLogButton', false, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
+            $field->title = Piwik::translate('FeinwerkDeleteVisitsFilter_SettingVisitorLogButton');
+            $field->description = Piwik::translate('FeinwerkDeleteVisitsFilter_SettingVisitorLogButtonHelp');
+            $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
         });
     }
 

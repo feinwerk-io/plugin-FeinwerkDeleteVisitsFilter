@@ -45,7 +45,7 @@ class API extends PluginAPI
 
     /** Allowed values of getJobs()' filters (empty: no filter). */
     private const STATUSES = [Job::STATUS_QUEUED, Job::STATUS_RUNNING, Job::STATUS_HELD, Job::STATUS_DONE, Job::STATUS_CANCELLED, Job::STATUS_FAILED];
-    private const SOURCES = [Job::SOURCE_UI, Job::SOURCE_API, Job::SOURCE_CONSOLE, Job::SOURCE_RULE];
+    private const SOURCES = [Job::SOURCE_UI, Job::SOURCE_API, Job::SOURCE_CONSOLE, Job::SOURCE_RULE, Job::SOURCE_VISITORLOG];
 
     public function __construct(
         private JobFactory $factory,
@@ -54,7 +54,8 @@ class API extends PluginAPI
         private JobRunner $runner,
         private VisitFinder $finder,
         private DeletionPreview $preview,
-        private SiteDirectory $sites
+        private SiteDirectory $sites,
+        private PhpRuntime $runtime
     ) {
     }
 
@@ -90,14 +91,15 @@ class API extends PluginAPI
      * @param string $segment Matomo segment definition (required).
      * @param string $dateFrom First day, YYYY-MM-DD.
      * @param string $dateTo Last day, YYYY-MM-DD (inclusive).
-     * @param int|string $limit Maximum number of IDs, 1 to 100000 (default 100).
+     * @param int|string $limit Maximum number of IDs, 1 to 100000 (default 100). Over HTTP, Matomo itself cuts the list
+     *                          to 100 unless the request has filter_limit (-1: all; filter_offset: rows to skip).
      * @return int[] Visit IDs (idvisit).
      */
     public function findVisits($idSite, $segment, $dateFrom, $dateTo, $limit = 100)
     {
         Piwik::checkUserHasSuperUserAccess();
+        $limit = max(1, min(self::wholeNumber('limit', $limit, 100), 100000));
         $input = $this->validate($idSite, $segment, $dateFrom, $dateTo);
-        $limit = max(1, min((int) $limit, 100000));
 
         $ids = [];
         foreach ($input['idSites'] as $id) {
@@ -111,8 +113,10 @@ class API extends PluginAPI
     }
 
     /**
-     * Deprecated since 2.1.0: deletes all matching visits within this one request, without preview or confirmation;
-     * use previewDeletion() and createJob() with expectedVisits instead.
+     * Deprecated since 2.1.0: deletes all matching visits that started up to the call within this one request, without
+     * preview or confirmation; use previewDeletion() and createJob() with expectedVisits instead. On a host that does not allow a longer run
+     * time, it works for half of the PHP time limit and then answers with an error naming the job, which continues in
+     * the background.
      *
      * @deprecated since 2.1.0, use createJob() + processJobs()
      * @param int|string $idSite One website ID, a comma-separated list of IDs or "all".
@@ -127,8 +131,12 @@ class API extends PluginAPI
     public function deleteVisits($idSite, $segment, $dateFrom, $dateTo, $batchSize = 1000)
     {
         Piwik::checkUserHasSuperUserAccess();
-        @set_time_limit(0);
-        @ignore_user_abort(true);
+        $batchSize = self::countParameter('batchSize', $batchSize) ?? '';
+        // All in this one request where the host allows it; else within the time limit it keeps, then in the background.
+        $budget = $this->runtime->removeTimeLimit()
+            ? null
+            : PhpRuntime::withinLimit(PHP_INT_MAX, $this->runtime->timeLimit() ?? PhpRuntime::ASSUMED_LIMIT);
+        $this->runtime->ignoreUserAbort();
 
         $job = $this->translated(fn() => $this->factory->create(
             $idSite,
@@ -140,13 +148,16 @@ class API extends PluginAPI
             Job::SOURCE_API,
             Piwik::getCurrentUserLogin()
         ));
-        $this->runner->run(null, $job->idJob);
+        $this->runner->run($budget, $job->idJob);
         $job = $this->requireJob($job->idJob);
         if ($job->status === Job::STATUS_CANCELLED) {
             throw new \Exception(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorJobCancelled', [$job->idJob]));
         }
         if ($job->status === Job::STATUS_FAILED) {
             throw new \Exception(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorJobFailed', [$job->idJob, (string) $job->error]));
+        }
+        if ($job->status === Job::STATUS_RUNNING && $budget !== null) {
+            throw new \Exception(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorJobContinuesInBackground', [$job->idJob]));
         }
         if ($job->status !== Job::STATUS_DONE) {
             // queued, running or held: another runner owns the job now
@@ -182,13 +193,14 @@ class API extends PluginAPI
     public function previewDeletion($idSites, $segment, $dateFrom, $dateTo, $sampleSize = 20)
     {
         Piwik::checkUserHasSuperUserAccess();
-        $sampleSize = max(0, min((int) $sampleSize, 100));
+        $sampleSize = min(self::wholeNumber('sampleSize', $sampleSize, 20), 100);
 
         return $this->translated(fn() => $this->preview->build($idSites, $segment, $dateFrom, $dateTo, $sampleSize));
     }
 
     /**
-     * Queues a deletion of every visit that matches the segment in the date range on the given websites; the queue is
+     * Queues a deletion of every visit that matches the segment in the date range on the given websites and started
+     * up to the job's creation (created_at): visits that start while the job waits or runs are kept. The queue is
      * worked off by processJobs(), the hourly task or the console. Deleted visits cannot be restored: check them with
      * previewDeletion() first and pass its total as expectedVisits, or call with dryRun=1.
      *
@@ -206,9 +218,9 @@ class API extends PluginAPI
      * @return array With dryRun=1: {dry_run: true, total: int, action_level: bool, sites: list<{idsite, name, count}>}.
      *         Otherwise the created job:
      *         The job (`getJob` shape): idjob (int), status (queued, running, held, done, cancelled, failed),
-     *         source (ui, api, console, rule), idrule (always null, reserved), idsites (int[]), segment (string),
+     *         source (ui, api, console, rule, visitorlog), idrule (always null, reserved), idsites (int[]), segment (string),
      *         date_from and date_to (YYYY-MM-DD, days in each website's time zone), batch_size (visits per step),
-     *         max_visits (always null, reserved), estimated_visits (int|null, counted when the job starts),
+     *         max_visits (always null, reserved), estimated_visits (int|null, the expectedVisits count, else counted when the job starts),
      *         deleted_visits (int), deleted_rows (rows per log table), batches (int), invalidated_dates (int, days
      *         marked for processing again), site_index and sites_total (int, the website being worked on),
      *         messages (list of {key, params}: translation keys, not text), error (string|null), created_by (login),
@@ -218,6 +230,7 @@ class API extends PluginAPI
     {
         Piwik::checkUserHasSuperUserAccess();
         $source = self::choiceParameter('source', $source, [Job::SOURCE_API, Job::SOURCE_UI]) ?: Job::SOURCE_API;
+        $batchSize = self::countParameter('batchSize', $batchSize) ?? '';
         $dry = self::flagParameter('dryRun', $dryRun);
         $expected = self::countParameter('expectedVisits', $expectedVisits);
         if ($dry || $expected !== null) {
@@ -242,7 +255,9 @@ class API extends PluginAPI
             $batchSize,
             $this->defaultBatchSize(),
             $source,
-            Piwik::getCurrentUserLogin()
+            Piwik::getCurrentUserLogin(),
+            // just counted for expectedVisits: the job starts deleting without counting again
+            $expected !== null ? $preview['total'] : null
         ));
 
         return $job->toApiArray();
@@ -258,11 +273,8 @@ class API extends PluginAPI
     public function processJobs()
     {
         Piwik::checkUserHasSuperUserAccess();
-        $limit = (int) ini_get('max_execution_time');
-        if ($limit !== 0 && $limit < self::PROCESS_BUDGET_SECONDS + MatomoRunnerLock::TTL) {
-            @set_time_limit(self::PROCESS_BUDGET_SECONDS + MatomoRunnerLock::TTL);
-        }
-        $result = $this->runner->run(self::PROCESS_BUDGET_SECONDS);
+        // up to 15 seconds; on a host that keeps a shorter time limit, half of it
+        $result = $this->runner->run($this->runtime->budgetFor(self::PROCESS_BUDGET_SECONDS, MatomoRunnerLock::TTL));
 
         return [
             'busy' => $result->busy,
@@ -271,14 +283,54 @@ class API extends PluginAPI
     }
 
     /**
+     * Deletes one visit, as the button in Matomo's visitor log does: the visit must belong to the website. The deletion
+     * runs as a job of its own (source visitorlog) for up to 15 seconds in this request; while another deletion holds
+     * the queue, it stays queued and is deleted once the deletions ahead of it are done (by the admin page, the hourly
+     * task or the console). The reports of the visit's days are processed again. Cannot be undone.
+     *
+     * @param int|string $idSite The website ID of the visit.
+     * @param int|string $idVisit The visit ID (idVisit in Live.getLastVisitsDetails).
+     * @return array The job (getJob shape): status done with deleted_visits 1 when the visit is deleted, done with
+     *         deleted_visits 0 when it was gone by then (deleted elsewhere, or moved to the next day by a later action),
+     *         queued or running while another deletion holds the queue, failed with its error otherwise. Unknown visit or
+     *         a visit of another website: HTTP 404; not a whole number: HTTP 400.
+     */
+    public function deleteVisit($idSite, $idVisit)
+    {
+        Piwik::checkUserHasSuperUserAccess();
+        $idSite = self::wholeNumber('idSite', $idSite, 0);
+        $idVisit = self::wholeNumber('idVisit', $idVisit, 0);
+        $visit = $idVisit > 0 ? $this->finder->visit($idVisit) : null;
+        if ($visit === null || $visit['idsite'] !== $idSite) {
+            throw self::notFound(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorVisitNotFound', [$idVisit, $idSite]));
+        }
+        // the job's day: the local day of the visit's last action, as the deletion windows count it
+        $day = DateWindow::localDayOf($visit['time'], $this->sites->timezone($idSite));
+        $job = $this->translated(fn() => $this->factory->create(
+            $idSite,
+            'visitId==' . $idVisit,
+            $day,
+            $day,
+            '',
+            $this->defaultBatchSize(),
+            Job::SOURCE_VISITORLOG,
+            Piwik::getCurrentUserLogin(),
+            1
+        ));
+        $this->runner->run($this->runtime->budgetFor(self::PROCESS_BUDGET_SECONDS, MatomoRunnerLock::TTL), $job->idJob);
+
+        return $this->requireJob($job->idJob)->toApiArray();
+    }
+
+    /**
      * Returns one deletion job with its progress and result.
      *
      * @param int|string $idJob The job ID (idjob of createJob() or getJobs()).
      * @return array The job:
      *         The job (`getJob` shape): idjob (int), status (queued, running, held, done, cancelled, failed),
-     *         source (ui, api, console, rule), idrule (always null, reserved), idsites (int[]), segment (string),
+     *         source (ui, api, console, rule, visitorlog), idrule (always null, reserved), idsites (int[]), segment (string),
      *         date_from and date_to (YYYY-MM-DD, days in each website's time zone), batch_size (visits per step),
-     *         max_visits (always null, reserved), estimated_visits (int|null, counted when the job starts),
+     *         max_visits (always null, reserved), estimated_visits (int|null, the expectedVisits count, else counted when the job starts),
      *         deleted_visits (int), deleted_rows (rows per log table), batches (int), invalidated_dates (int, days
      *         marked for processing again), site_index and sites_total (int, the website being worked on),
      *         messages (list of {key, params}: translation keys, not text), error (string|null), created_by (login),
@@ -295,9 +347,10 @@ class API extends PluginAPI
      * Lists deletion jobs, newest first: the history of the admin page.
      *
      * @param int|string $offset Number of jobs to skip, 0 or more (default 0).
-     * @param int|string $limit Number of jobs, 1 to 500 (default 50).
+     * @param int|string $limit Number of jobs, 1 to 500 (default 50). Over HTTP, Matomo itself cuts the list to 100
+     *                          unless the request has filter_limit (-1: all; filter_offset: rows to skip).
      * @param string $status Only jobs in this status: queued, running, held, done, cancelled or failed; empty: all.
-     * @param string $source Only jobs started this way: ui, api, console or rule; empty: all.
+     * @param string $source Only jobs started this way: ui, api, console, rule or visitorlog; empty: all.
      * @return list<array> Jobs in the getJob shape.
      */
     public function getJobs($offset = 0, $limit = 50, $status = '', $source = '')
@@ -306,8 +359,8 @@ class API extends PluginAPI
         $status = self::choiceParameter('status', $status, self::STATUSES);
         $source = self::choiceParameter('source', $source, self::SOURCES);
         $jobs = $this->jobs->find(
-            max(0, (int) $offset),
-            max(1, min((int) $limit, 500)),
+            self::wholeNumber('offset', $offset, 0),
+            max(1, min(self::wholeNumber('limit', $limit, 50), 500)),
             $status,
             $source
         );
@@ -325,7 +378,9 @@ class API extends PluginAPI
     {
         Piwik::checkUserHasSuperUserAccess();
 
-        return $this->translated(fn() => $this->control->cancel((int) $idJob))->toApiArray();
+        $idJob = self::wholeNumber('idJob', $idJob, 0);
+
+        return $this->translated(fn() => $this->control->cancel($idJob))->toApiArray();
     }
 
     /**
@@ -338,7 +393,9 @@ class API extends PluginAPI
     {
         Piwik::checkUserHasSuperUserAccess();
 
-        return $this->translated(fn() => $this->control->retry((int) $idJob))->toApiArray();
+        $idJob = self::wholeNumber('idJob', $idJob, 0);
+
+        return $this->translated(fn() => $this->control->retry($idJob))->toApiArray();
     }
 
     /**
@@ -457,6 +514,12 @@ class API extends PluginAPI
         return (int) $text;
     }
 
+    /** A whole number of 0 or more, $default when empty; anything else is refused with HTTP 400 naming the parameter. */
+    private static function wholeNumber(string $name, $value, int $default): int
+    {
+        return self::countParameter($name, $value) ?? $default;
+    }
+
     private function window(int $idSite, DateRange $range): DateWindow
     {
         return DateWindow::forLocalDays($range->from, $range->to, $this->sites->timezone($idSite));
@@ -464,9 +527,10 @@ class API extends PluginAPI
 
     private function requireJob($idJob): Job
     {
-        $job = $this->jobs->get((int) $idJob);
+        $idJob = self::wholeNumber('idJob', $idJob, 0);
+        $job = $this->jobs->get($idJob);
         if ($job === null) {
-            throw self::notFound(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorJobNotFound', [(int) $idJob]));
+            throw self::notFound(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorJobNotFound', [$idJob]));
         }
 
         return $job;

@@ -16,10 +16,23 @@ use Piwik\Date;
  */
 final class DateWindow
 {
+    /**
+     * @param string|null $startedUpTo UTC datetime: only visits whose first action is no later (null: all visits)
+     */
     public function __construct(
         public readonly string $fromUtc,
-        public readonly string $toUtcExclusive
+        public readonly string $toUtcExclusive,
+        public readonly ?string $startedUpTo = null
     ) {
+    }
+
+    /**
+     * The same days, limited to visits that started up to $utcDatetime: a deletion takes only the visits that existed
+     * when it was confirmed, not those that start while it runs.
+     */
+    public function startedUpTo(string $utcDatetime): self
+    {
+        return new self($this->fromUtc, $this->toUtcExclusive, $utcDatetime);
     }
 
     /**

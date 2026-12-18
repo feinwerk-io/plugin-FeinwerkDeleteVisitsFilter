@@ -22,11 +22,18 @@
 @fwdvf-text-lighter: ~"var(--theme-color-text-lighter, #646464)";
 @fwdvf-brand: ~"var(--theme-color-brand, #43a047)";
 @fwdvf-focus-ring: ~"var(--theme-color-focus-ring, #0969da)";
+// Brand-coloured text and frames that must stay readable: Matomo 5's brand colour made darker in light mode (green:
+// 5.4:1 on white instead of 3.3:1) and as it is in dark mode. Not --theme-color-text-brand: Matomo 5.14.1 and later
+// define it with Matomo 6's teal while their brand colour stays green.
+@fwdvf-text-brand: ~"color-mix(in srgb, var(--theme-color-brand, #43a047) 75%, black)";
+@fwdvf-text-brand-dark: ~"var(--theme-color-brand, #778fd4)";
 // --theme-color-border-alternative replaces the deprecated --theme-color-border in newer Matomo versions.
 @fwdvf-border: ~"var(--theme-color-border-alternative, var(--theme-color-border, #ccc))";
 @fwdvf-border-light: ~"var(--theme-color-border-light, #a9a399)";
 @fwdvf-background-base: ~"var(--theme-color-background-base, #f5f5f5)";
 @fwdvf-background-tiny: ~"var(--theme-color-background-tinyContrast, #f2f2f2)";
+// the background of Matomo's cards (ContentBlock), dark under Matomo's dark mode
+@fwdvf-background-card: ~"var(--theme-color-background-contrast, #fff)";
 
 // Error text and the delete button, in both modes; error text uses the lighter red in dark mode.
 @fwdvf-danger: #d4291f;

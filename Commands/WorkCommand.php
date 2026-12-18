@@ -26,8 +26,13 @@ class WorkCommand extends ConsoleCommand
     protected function doExecute(): int
     {
         $output = $this->getOutput();
-        $maxTime = $this->getInput()->getOption('max-time');
-        $budget = ($maxTime === null || $maxTime === '') ? null : max(1, (int) $maxTime);
+        $maxTime = trim((string) $this->getInput()->getOption('max-time'));
+        if ($maxTime !== '' && !preg_match('/^[1-9]\d{0,8}$/', $maxTime)) {
+            $output->writeln(sprintf('<error>--max-time expects a whole number of seconds, 1 or more (got "%s").</error>', $maxTime));
+
+            return self::FAILURE;
+        }
+        $budget = $maxTime === '' ? null : (int) $maxTime;
 
         $result = StaticContainer::get(JobRunner::class)->run($budget, null, function (Job $job) use ($output) {
             $output->writeln(sprintf('  Job #%d: %s / ~%s visits deleted', $job->idJob, number_format($job->deletedVisits), number_format((int) $job->estimatedVisits)));

@@ -15,25 +15,6 @@
         />
       </details>
       <p v-if="attempted && inputError" class="fwdvf-error">{{ inputError }}</p>
-      <!-- One filled button per screen: once matches are shown, the delete button is the -->
-      <!-- primary one and checking again becomes a flat button (any change of the input -->
-      <!-- removes the matches). -->
-      <button
-        v-if="currentPreview && currentPreview.total > 0"
-        type="button"
-        class="btn-flat fwdvf-check fwdvf-check-again"
-        :disabled="previewing"
-        @click="checkMatches()"
-      >
-        {{ translate('FeinwerkDeleteVisitsFilter_CheckMatches') }}
-      </button>
-      <SaveButton
-        v-else
-        class="fwdvf-check"
-        :value="translate('FeinwerkDeleteVisitsFilter_CheckMatches')"
-        :saving="previewing"
-        @confirm="checkMatches()"
-      />
       <Alert v-if="error" severity="danger">{{ error }}</Alert>
       <template v-if="currentPreview">
         <PreviewResult
@@ -45,17 +26,49 @@
         <Alert v-if="currentPreview.total === 0" severity="info">
           {{ translate('FeinwerkDeleteVisitsFilter_NoVisitsFound') }}
         </Alert>
-        <SaveButton
-          v-else
-          class="fwdvf-delete-button"
-          :value="translate(
-            'FeinwerkDeleteVisitsFilter_DeleteMatches',
-            formatCount(currentPreview.total),
-          )"
-          :saving="creating"
-          @confirm="confirmOpen = true"
-        />
       </template>
+      <!-- The action of the moment stays at the bottom of the screen while the form is in -->
+      <!-- view, with what it acts on. One filled button: once matches are shown, the delete -->
+      <!-- button is the primary one and checking again becomes an outlined one (any change -->
+      <!-- of the input removes the matches). -->
+      <div class="fwdvf-actionbar">
+        <p class="fwdvf-actionbar-summary" :title="actionSummary">{{ actionSummary }}</p>
+        <div class="fwdvf-actionbar-buttons">
+          <div v-if="hasMatches" class="fwdvf-check">
+            <button
+              type="button"
+              class="btn btn-outline fwdvf-check-again"
+              :disabled="previewing"
+              @click="checkMatches()"
+            >
+              {{ translate('FeinwerkDeleteVisitsFilter_CheckMatches') }}
+            </button>
+            <ActivityIndicator :loading="previewing" />
+          </div>
+          <div v-else class="fwdvf-check">
+            <button
+              type="button"
+              class="btn fwci-primary"
+              :disabled="previewing"
+              @click="checkMatches()"
+            >
+              {{ translate('FeinwerkDeleteVisitsFilter_CheckMatches') }}
+            </button>
+            <ActivityIndicator :loading="previewing" />
+          </div>
+          <SaveButton
+            v-if="hasMatches"
+            class="fwdvf-delete-button"
+            :value="translate(
+              'FeinwerkDeleteVisitsFilter_DeleteMatches',
+              formatCount(currentPreview ? currentPreview.total : 0),
+            )"
+            :saving="creating"
+            :disabled="previewing"
+            @confirm="confirmOpen = true"
+          />
+        </div>
+      </div>
     </ContentBlock>
     <ConfirmDeleteDialog
       v-model="confirmOpen"
@@ -77,9 +90,9 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
-import { defineComponent, PropType } from 'vue';
+import { defineComponent, nextTick, PropType } from 'vue';
 import {
-  Alert, ContentBlock, Matomo, NotificationsStore, translate,
+  ActivityIndicator, Alert, ContentBlock, translate,
 } from 'CoreHome';
 import { Field, SaveButton } from 'CorePluginsAdmin';
 import {
@@ -88,6 +101,7 @@ import {
 import { dateRangeText, formatCount, sitesText } from '../labels';
 import { DateSelection, rangeForPreset, rangeProblem } from '../lib/dateRange';
 import { isValidBatchSize } from '../lib/jobs';
+import { scrollToRunning } from '../lib/scroll';
 import { isPreviewFresh, previewInputKey } from '../lib/previewGate';
 import { hasEmptyCondition, isSegmentTooLong, SEGMENT_MAX_LENGTH } from '../lib/segment';
 import {
@@ -125,6 +139,7 @@ export default defineComponent({
     template: { type: Object as PropType<JobTemplate | null>, default: null },
   },
   components: {
+    ActivityIndicator,
     Alert,
     ConfirmDeleteDialog,
     ContentBlock,
@@ -174,6 +189,24 @@ export default defineComponent({
     },
     currentPreview(): Preview | null {
       return this.preview && isPreviewFresh(this.previewKey, this.inputKey) ? this.preview : null;
+    },
+    hasMatches(): boolean {
+      return !!this.currentPreview && this.currentPreview.total > 0;
+    },
+    /**
+     * What the action row's button acts on: the matches once counted, else the chosen websites
+     * and days.
+     */
+    actionSummary(): string {
+      if (this.currentPreview && this.currentPreview.total > 0) {
+        return translate(
+          'FeinwerkDeleteVisitsFilter_PreviewTotal',
+          formatCount(this.currentPreview.total),
+        );
+      }
+      return [this.selectedSitesText, dateRangeText(this.dates.from, this.dates.to)]
+        .filter((part) => part !== '')
+        .join(' · ');
     },
     batchSizeHelp(): string {
       return `${translate('FeinwerkDeleteVisitsFilter_BatchSizeHelp')} ${
@@ -272,15 +305,16 @@ export default defineComponent({
         );
         JobsStore.watch(idjob);
         JobsStore.run();
-        // Show the job right away. Errors are ignored: the loop's next response shows it anyway.
-        getJob(idjob).then((job) => JobsStore.show(job)).catch(() => undefined);
+        // Show the job right away and bring it into view: its progress and its result appear
+        // there. Errors are ignored: the loop's next response shows it anyway.
+        getJob(idjob)
+          .then((job) => {
+            JobsStore.show(job);
+            return nextTick();
+          })
+          .then(() => scrollToRunning())
+          .catch(() => undefined);
         this.preview = null;
-        NotificationsStore.show({
-          message: Matomo.helper.htmlEntities(translate('FeinwerkDeleteVisitsFilter_JobCreated', idjob)),
-          context: 'success',
-          id: 'fwdvf-created',
-          type: 'transient',
-        });
       } catch (e) {
         this.error = errorMessage(e);
       } finally {

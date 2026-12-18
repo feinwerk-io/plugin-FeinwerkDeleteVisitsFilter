@@ -1,16 +1,53 @@
 <template>
   <div class="fwdvf-running">
+    <!-- A finished deletion stays where it ran, one line each, until the user hides it. The -->
+    <!-- region is always there, so screen readers announce a line when it is added. -->
+    <div class="fwdvf-results" aria-live="polite">
+      <Alert v-for="job in results" :key="job.idjob" :severity="resultSeverity(job)">
+        <div class="fwdvf-result">
+          <span class="fwdvf-result-text">{{ resultText(job) }}</span>
+          <span class="fwdvf-result-actions">
+            <button
+              type="button"
+              class="btn btn-outline fwdvf-result-history"
+              @click="$emit('show-history', job.idjob)"
+            >
+              {{ translate('FeinwerkDeleteVisitsFilter_ResultShowInHistory') }}
+            </button>
+            <button
+              type="button"
+              class="fwdvf-result-dismiss"
+              :aria-label="translate('FeinwerkDeleteVisitsFilter_ResultDismiss')"
+              :title="translate('FeinwerkDeleteVisitsFilter_ResultDismiss')"
+              @click="dismiss(job.idjob)"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </span>
+        </div>
+      </Alert>
+    </div>
     <ContentBlock
       v-if="jobs.length"
       :content-title="translate('FeinwerkDeleteVisitsFilter_RunningTitle')"
     >
       <div v-for="job in jobs" :key="job.idjob" class="fwdvf-running-job">
-        <h3 class="fwdvf-running-heading">
-          {{ translate('FeinwerkDeleteVisitsFilter_RunningJob', job.idjob) }}
-          <span :class="`fwdvf-status fwdvf-status-${job.status}`">
-            {{ statusLabel(job.status) }}
-          </span>
-        </h3>
+        <div class="fwdvf-running-head">
+          <h3 class="fwdvf-running-heading">
+            {{ translate('FeinwerkDeleteVisitsFilter_RunningJob', job.idjob) }}
+            <span :class="`fwdvf-status fwdvf-status-${job.status}`">
+              {{ statusLabel(job.status) }}
+            </span>
+          </h3>
+          <button
+            type="button"
+            class="btn btn-outline fwdvf-cancel"
+            :disabled="cancelling.indexOf(job.idjob) !== -1"
+            @click="askCancel(job.idjob)"
+          >
+            {{ translate('FeinwerkDeleteVisitsFilter_CancelJob') }}
+          </button>
+        </div>
         <p class="fwdvf-muted">
           {{ sitesText(job.idsites, siteNames, allIds) }} ·
           {{ dateRangeText(job.date_from, job.date_to) }}
@@ -24,14 +61,6 @@
           {{ translate('FeinwerkDeleteVisitsFilter_HeldHint') }}
         </Alert>
         <Alert v-if="stalledText(job)" severity="warning">{{ stalledText(job) }}</Alert>
-        <button
-          type="button"
-          class="btn-flat fwdvf-cancel"
-          :disabled="cancelling.indexOf(job.idjob) !== -1"
-          @click="askCancel(job.idjob)"
-        >
-          {{ translate('FeinwerkDeleteVisitsFilter_CancelJob') }}
-        </button>
       </div>
       <Alert v-if="state.error" severity="danger">{{ connectionErrorText }}</Alert>
       <p v-if="state.busy && !anyStalled" class="fwdvf-hint">
@@ -44,7 +73,7 @@
       :options="{ focusSelector: '.modal.open .modal-footer a:last-child' }"
       @yes="cancel()"
     >
-      <div class="ui-confirm">
+      <div class="ui-confirm fwdvf-dialog">
         <h2>{{ translate('FeinwerkDeleteVisitsFilter_CancelJobConfirm') }}</h2>
         <!-- As in the delete and retry dialogs: the action first, the safe choice last -->
         <!-- and focused (Matomo 5.1 focuses the last footer link, later versions the -->
@@ -75,7 +104,7 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
-import { defineComponent, PropType } from 'vue';
+import { defineComponent, nextTick, PropType } from 'vue';
 import {
   Alert, ContentBlock, Matomo, MatomoDialog, NotificationsStore, Progressbar, translate,
 } from 'CoreHome';
@@ -88,8 +117,9 @@ import { JobsLoopState, stalledSince } from '../lib/jobsLoop';
 import {
   etaSeconds, formatDuration, percent, rate,
 } from '../lib/progress';
+import { resultSeverity } from '../lib/results';
 import { allSiteIds, SiteNames } from '../lib/sites';
-import JobsStore from '../stores/Jobs.store';
+import JobsStore, { JobResults } from '../stores/Jobs.store';
 import { Job } from '../types';
 
 export interface RunningJobsData {
@@ -103,6 +133,7 @@ export default defineComponent({
     siteNames: { type: Object as PropType<SiteNames>, required: true },
     backgroundBudget: { type: Number, required: true },
   },
+  emits: ['show-history'],
   components: {
     Alert, ContentBlock, MatomoDialog, Progressbar,
   },
@@ -115,6 +146,9 @@ export default defineComponent({
     },
     jobs(): Job[] {
       return JobsStore.state.active;
+    },
+    results(): Job[] {
+      return JobResults.state.list;
     },
     allIds(): number[] {
       return allSiteIds(this.siteNames);
@@ -142,6 +176,33 @@ export default defineComponent({
     statusLabel,
     sitesText,
     dateRangeText,
+    resultSeverity,
+    resultText(job: Job): string {
+      if (job.status === 'done') {
+        return translate(
+          'FeinwerkDeleteVisitsFilter_JobFinished',
+          job.idjob,
+          formatCount(job.deleted_visits),
+        );
+      }
+      if (job.status === 'failed') {
+        return translate('FeinwerkDeleteVisitsFilter_ErrorJobFailed', job.idjob, job.error || '');
+      }
+      return translate('FeinwerkDeleteVisitsFilter_ErrorJobCancelled', job.idjob);
+    },
+    /** Hides a result line; the focus moves to the next line's button, else to the current tab. */
+    dismiss(idJob: number): void {
+      const index = this.results.findIndex((job) => job.idjob === idJob);
+      JobResults.dismiss(idJob);
+      nextTick(() => {
+        const buttons = (this.$el as HTMLElement).querySelectorAll<HTMLElement>('.fwdvf-result-history');
+        const next = buttons[Math.min(index, buttons.length - 1)]
+          || document.querySelector<HTMLElement>('.fwdvf-tab-active');
+        if (next) {
+          next.focus();
+        }
+      });
+    },
     /**
      * No progress for a while: a step died while it held the runner lock, which frees itself after
      * 10 minutes. Says since when, that the deletion goes on by itself and what the user can do.

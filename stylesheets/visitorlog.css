@@ -1,0 +1,95 @@
+/*
+ * Feinwerk Delete Visits Filter: the delete button at a visit in Matomo's Visits Log. Plain CSS (Matomo adds .css files
+ * unchanged), Matomo's custom properties with light fallbacks, so it follows dark mode on every Matomo version.
+ */
+
+.fwdvf-vl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+.fwdvf-vl-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--theme-color-text-lighter, #646464);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.fwdvf-vl-delete:hover {
+    border-color: currentColor;
+    color: var(--theme-color-danger, #c0322e);
+}
+
+.fwdvf-vl-delete:focus {
+    background: transparent; /* Materialize fills a focused button with teal */
+}
+
+.fwdvf-vl-delete:focus-visible {
+    outline: 2px solid var(--theme-color-focus-ring, #0969da);
+    outline-offset: 2px;
+}
+
+.fwdvf-vl-delete:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
+/* while the deletion waits for the queue: a short note where the button was */
+.fwdvf-vl-done {
+    font-size: 13px;
+    color: var(--theme-color-text-lighter, #646464);
+}
+
+/* a failure, next to the button */
+.fwdvf-vl-error {
+    margin-right: 12px;
+    font-size: 13px;
+    color: var(--theme-color-danger, #c0322e);
+}
+
+/* Matomo 5 has no dark danger colour: a light red there, Matomo 6 sets its own */
+[data-theme-mode="dark"] .fwdvf-vl-delete:hover,
+[data-theme-mode="dark"] .fwdvf-vl-error {
+    color: var(--theme-color-danger, #ff8a80);
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme-mode="auto"] .fwdvf-vl-delete:hover,
+    [data-theme-mode="auto"] .fwdvf-vl-error {
+        color: var(--theme-color-danger, #ff8a80);
+    }
+}
+
+/* after the deletion the visit collapses to one line that names it */
+.fwdvf-vl-deleted > :not(.fwdvf-vl-gone) {
+    display: none !important;
+}
+
+.fwdvf-vl-gone {
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--theme-color-text-light, #444);
+}
+
+/* the focus moves to the note or the line; its frame shows only for the keyboard */
+.fwdvf-vl-done:focus,
+.fwdvf-vl-gone:focus {
+    outline: none;
+}
+
+.fwdvf-vl-done:focus-visible,
+.fwdvf-vl-gone:focus-visible {
+    outline: 2px solid var(--theme-color-focus-ring, #0969da);
+    outline-offset: 2px;
+}

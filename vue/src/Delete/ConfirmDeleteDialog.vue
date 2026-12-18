@@ -5,7 +5,7 @@
     @update:model-value="$emit('update:modelValue', $event)"
     @validation="confirm()"
   >
-    <div class="ui-confirm fwdvf-confirm">
+    <div class="ui-confirm fwdvf-dialog fwdvf-confirm">
       <h2>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmTitle') }}</h2>
       <ul>
         <li>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', formattedTotal) }}</li>
@@ -17,6 +17,7 @@
         </li>
       </ul>
       <p>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmIrreversible') }}</p>
+      <p>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmStartedBefore') }}</p>
       <div v-if="needsTyping" class="fwdvf-confirm-typing">
         <label for="fwdvf-confirm-count">
           {{ translate('FeinwerkDeleteVisitsFilter_ConfirmTypeCount', formattedTotal) }}

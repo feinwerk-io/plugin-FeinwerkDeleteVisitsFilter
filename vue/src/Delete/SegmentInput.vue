@@ -11,6 +11,9 @@
           type="button"
           :aria-pressed="!asText ? 'true' : 'false'"
           :class="{ 'fwdvf-active': !asText }"
+          :aria-disabled="asText && !fitsEditor ? 'true' : undefined"
+          :aria-describedby="asText && !fitsEditor ? editorHintId : undefined"
+          :title="asText && !fitsEditor ? editorTooLong : undefined"
           @click="setMode(false)"
         >
           {{ translate('FeinwerkDeleteVisitsFilter_SegmentModeEditor') }}
@@ -25,6 +28,13 @@
         </button>
       </div>
     </div>
+    <p
+      v-if="asText && !fitsEditor"
+      :id="editorHintId"
+      class="fwdvf-muted fwdvf-segment-editor-hint"
+    >
+      {{ editorTooLong }}
+    </p>
     <div v-if="storedOptions.length" class="fwdvf-stored-segment">
       <Field
         uicontrol="select"
@@ -91,8 +101,8 @@ import { SegmentGenerator } from 'SegmentEditor';
 import { storedSegments } from '../api';
 import { formatCount } from '../labels';
 import {
-  decodeOnce, hasEmptyCondition, isSegmentTooLong, SEGMENT_MAX_LENGTH, segmentLength, SelectOption,
-  storedSegmentOptions, toEditorEncoding,
+  decodeOnce, EDITOR_MAX_CONDITIONS, fitsTheEditor, hasEmptyCondition, isSegmentTooLong,
+  SEGMENT_MAX_LENGTH, segmentLength, SelectOption, storedSegmentOptions, toEditorEncoding,
 } from '../lib/segment';
 
 /** Gives every instance its own element ids. */
@@ -139,6 +149,9 @@ export default defineComponent({
     countId(): string {
       return `fwdvf-segment-count-${this.uid}`;
     },
+    editorHintId(): string {
+      return `fwdvf-segment-editor-hint-${this.uid}`;
+    },
     length(): number {
       return segmentLength(this.modelValue);
     },
@@ -147,6 +160,13 @@ export default defineComponent({
     },
     tooLong(): boolean {
       return isSegmentTooLong(this.modelValue);
+    },
+    // Matomo's editor sends a request per condition: long lists stay in the text field.
+    fitsEditor(): boolean {
+      return fitsTheEditor(this.modelValue);
+    },
+    editorTooLong(): string {
+      return translate('FeinwerkDeleteVisitsFilter_SegmentEditorTooLong', String(EDITOR_MAX_CONDITIONS));
     },
     generatorSite(): number | string {
       return this.allSites || this.idSite === null ? 'all' : this.idSite;
@@ -166,9 +186,14 @@ export default defineComponent({
       },
     },
     modelValue(value: string): void {
-      // Changed from outside (template from the history): show it in the editor as well.
+      // Changed from outside (template from the history): show it in the editor as well, or as text
+      // when it has more conditions than the editor handles.
       if (value !== decodeOnce(this.editorValue)) {
-        this.editorValue = toEditorEncoding(value);
+        if (!this.asText && !fitsTheEditor(value)) {
+          this.asText = true;
+        } else if (!this.asText) {
+          this.editorValue = toEditorEncoding(value);
+        }
       }
       if (value !== this.stored) {
         this.stored = '';
@@ -206,7 +231,11 @@ export default defineComponent({
     chooseStored(definition: string): void {
       this.stored = definition;
       if (definition) {
-        this.editorValue = toEditorEncoding(definition);
+        if (fitsTheEditor(definition)) {
+          this.editorValue = toEditorEncoding(definition);
+        } else {
+          this.asText = true;
+        }
         this.$emit('update:modelValue', definition);
       }
     },
@@ -239,7 +268,7 @@ export default defineComponent({
       }
     },
     setMode(text: boolean): void {
-      if (text === this.asText) {
+      if (text === this.asText || (!text && !fitsTheEditor(this.modelValue))) {
         return;
       }
       if (this.asText) {

@@ -22,6 +22,11 @@
     max-width: 930px;
   }
 
+  .fwdvf-segment-editor-hint {
+    margin: 0 0 8px;
+    font-size: 13px;
+  }
+
   .fwdvf-segment-header {
     display: flex;
     flex-wrap: wrap;
@@ -56,8 +61,15 @@
         border-left: 1px solid @fwdvf-border;
       }
 
-      &:hover {
+      &:hover:not([aria-disabled="true"]) {
         background: @fwdvf-background-tiny;
+      }
+
+      // The editor for a segment with more conditions than it handles: not offered; the button stays focusable, and
+      // the hint below the heading says why.
+      &[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: 0.55;
       }
 
       &:focus-visible {
@@ -226,12 +238,13 @@
       padding: 6px 8px;
     }
 
-    .btn-flat {
+    .btn-outline {
       height: auto;
       min-height: 36px;
+      padding-top: 6px;
+      padding-bottom: 6px;
       line-height: 1.3;
       white-space: normal;
-      text-align: left;
     }
   }
 
@@ -244,11 +257,27 @@
       gap: 6px;
     }
 
+    // A small icon button, not a text button: no frame per row; the mark (x) and the focus ring show what it is.
     .fwdvf-remove {
-      padding: 0 8px;
+      width: 32px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 3px;
+      background: none;
+      color: @fwdvf-text-light;
       font-size: 18px;
       line-height: 24px;
-      height: 24px;
+      cursor: pointer;
+
+      &:hover {
+        background-color: @fwdvf-background-tiny;
+        color: @fwdvf-text;
+      }
+
+      &:focus-visible {
+        outline: 2px solid @fwdvf-focus-ring;
+      }
     }
   }
 
@@ -292,10 +321,97 @@
     white-space: nowrap;
   }
 
+  // The primary button and Matomo's loading indicator next to it, as in Matomo's SaveButton.
+  div.fwdvf-check {
+    display: inline-block;
+  }
+
+  // A control that gets the focus is scrolled into view above the pinned action row, not under it.
+  input,
+  select,
+  textarea,
+  summary,
+  button,
+  a {
+    scroll-margin-bottom: 96px;
+  }
+
+  // Matomo lifts the closed website selector (z-index 998) and the segment row's remove button (9999) above everything;
+  // here they pass below the pinned action row (z-index 3) while the form scrolls. Open lists keep Matomo's layers and
+  // show above the row.
+  .sites_autocomplete > .siteSelector:not(.expanded) {
+    #content & {
+      z-index: 2;
+    }
+  }
+
+  .segment-generator .segment-row .segment-close {
+    z-index: 2;
+  }
+
+  // The action row: pinned to the bottom of the screen while the form is in view, with the card's background so the
+  // form scrolls behind it; at the end of the form it rests in place. The summary gives way first on narrow screens.
+  .fwdvf-actionbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 16px;
+    padding: 12px 0;
+    border-top: 1px solid @fwdvf-border;
+    background: @fwdvf-background-card;
+  }
+
+  .fwdvf-actionbar-summary {
+    flex: 1 1 200px;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: @fwdvf-text-light;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fwdvf-actionbar-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
   // A fixed red (theme.less): white button text needs it in light and dark mode, also where the theme's danger colour
   // is a light red for text on dark backgrounds.
   .fwdvf-delete-button .btn {
     background-color: @fwdvf-danger-button;
+  }
+}
+
+// Materialize fixes a dialog's footer at 56px: on phones a long label pushes the second button (the safe choice) below
+// it, out of view. The footer of this plugin's dialogs grows and its buttons wrap inside it; without :has() support the
+// footer keeps Matomo's layout.
+.modal:has(.fwdvf-dialog) .modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0 8px;
+  height: auto;
+  min-height: 56px;
+
+  .btn-flat,
+  .btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 36px;
+    margin: 6px 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    line-height: 20px;
+    white-space: normal;
   }
 }
 

@@ -6,7 +6,7 @@
  */
 
 export type JobStatus = 'queued' | 'running' | 'held' | 'done' | 'cancelled' | 'failed';
-export type JobSource = 'ui' | 'api' | 'console' | 'rule';
+export type JobSource = 'ui' | 'api' | 'console' | 'rule' | 'visitorlog';
 
 export interface JobMessage {
   key: string;

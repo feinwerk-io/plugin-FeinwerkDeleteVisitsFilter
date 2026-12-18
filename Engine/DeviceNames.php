@@ -8,6 +8,8 @@
  */
 namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine;
 
+use Piwik\Plugin\Manager;
+
 /**
  * Readable browser and operating system names for the stored codes ("CH" → "Chrome", "LIN" → "GNU/Linux"), through
  * the helpers of Matomo's DevicesDetection plugin (5.0 to 6). Without them the code itself is returned.
@@ -31,7 +33,7 @@ final class DeviceNames
         }
         $function = 'Piwik\\Plugins\\DevicesDetection\\' . $function;
         if (!function_exists($function)) {
-            $file = PIWIK_INCLUDE_PATH . '/plugins/DevicesDetection/functions.php';
+            $file = Manager::getPluginDirectory('DevicesDetection') . '/functions.php';
             if (!is_file($file)) {
                 return $code;
             }

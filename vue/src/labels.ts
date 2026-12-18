@@ -27,6 +27,7 @@ const SOURCE_KEYS: Record<JobSource, string> = {
   api: 'FeinwerkDeleteVisitsFilter_SourceApi',
   console: 'FeinwerkDeleteVisitsFilter_SourceConsole',
   rule: 'FeinwerkDeleteVisitsFilter_SourceRule',
+  visitorlog: 'FeinwerkDeleteVisitsFilter_SourceVisitorLog',
 };
 
 export function statusLabel(status: JobStatus): string {

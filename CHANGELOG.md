@@ -1,5 +1,37 @@
 # Changelog
 
+## 5.2.0
+
+- Spanish and Italian texts quote values with «…» like the rest of the language.
+- Feedback votes use the Feinwerk Connector's store address only while the connector is activated; otherwise they go to Feinwerk's store.
+- New: a delete button in Matomo's Visits Log. When a super user switches it on in the plugin's settings, super users see a button at every visit that deletes this one visit after a confirmation; the deleted visit then shrinks to one line that names it, and a failure is shown at the visit. The History lists these deletions with the source "Visits Log". API: `deleteVisit`.
+- The buttons of the Delete form stay at the bottom of the screen while the form is in view, with a short summary of what they act on (the websites and days, or the number of matching visits); the website selector and the segment's remove button stay below them.
+- After the start the page scrolls to the running deletion; when it ends, a line with its result stays there with "Show in History" and "Hide". Stop sits at the right of the deletion's heading, the progress next to the bar.
+- API: the deprecated method `deleteVisits` deletes only the visits that started up to the call. On servers that keep a short time limit for one request, it answers with an error that names the deletion, which continues in the background (or with the console command `feinwerkdeletevisitsfilter:work`).
+- A deletion takes only the visits that started before it was confirmed; visits that start while it waits or runs are kept. The confirmation dialog and the console say so.
+- On phones the buttons of the dialogs before deleting, stopping and continuing a deletion wrap inside the dialog instead of hiding the second one below it.
+- While the matches are checked again, the page shows that it is working and the delete button waits for the new number.
+- On narrow screens the history no longer draws a line under every field of a deletion.
+- Wording: after a lost connection the page says it tries again shortly; "Batch size" in sentence case; the batch size setting speaks of batches and writes 10,000 with a thousands separator.
+- The button that checks the matches has a stronger colour in light and dark mode (at least 4.5:1 for its text).
+- The typed confirmation accepts the number as Matomo shows it in every language, also with the Indian grouping (12,34,567).
+- Less load on every Matomo page: the texts of this plugin are now sent only with its own pages, not with the dashboard and every report (about 20 KB less per page).
+- A segment with more than 20 conditions (for example a long list of IP addresses) opens as text instead of in Matomo's segment editor, which asked the server for suggestions once per condition and could stall the page.
+- After repeated errors (for example an expired login) the admin page asks the server less and less often, at most once a minute.
+- API and console: a number that is not a whole number (for example `limit=abc`, `idJob=12abc`, `--max-time=abc` or the console's batch size `abc`) is refused with HTTP 400 or an error that names the parameter, instead of being read as another number or the default.
+- A deletion that is interrupted while it deletes a batch (for example by a database restart) deletes that batch completely when it continues, also when the segment refers to pages or conversions.
+- A deletion that pauses goes on after the last deleted visit instead of searching part of the period again, and deletions over many websites keep their saved progress small.
+- When a deleted visit started before midnight, the reports of the day before are processed again as well; for a visit over several days (Matomo's `create_new_visit_after_midnight = 0`) every day from its first to its last action.
+- A deletion started through the API with `expectedVisits` or from the console no longer counts all matching visits a second time before it starts.
+- The admin page also opens when the address names no website, for example after a click in the administration menu on the connector installer's page; it then starts with the first website.
+- French texts keep a colon, semicolon, exclamation or question mark on the line of the word before it.
+- The buttons of the connector installer have a stronger colour in light and dark mode, and after a failed activation the installer page shows the real state (Activate) at once.
+- Secondary buttons (Stop, Refresh, Show all, Previous, Next, Check matches again, Add all matching) now have a visible outline instead of plain capital letters, in a darker shade that is easier to read, and they no longer stay filled after a click.
+- The saved segments are offered completely, not only the first 100, and the pages of the history work with every `API_datatable_default_limit`.
+- Works on servers that switch off PHP functions such as `set_time_limit` (`disable_functions`): the admin page, the hourly task and the API now delete within the time limit the server keeps, instead of failing with an error.
+- Feinwerk tips: the campaigns tip offers the free plugin Feinwerk Campaign Manager; where it is installed, the tip opens its overview, and it no longer shows once Campaign Manager is connected or switched off; on narrow screens the connector tip uses a short link text; the label of the connector installer's button sits in the middle.
+- The tip line below the admin page keeps its sentence only when it fits whole on narrow screens. The connector installer's button may wrap, screen readers hear its progress, and the button works again when you come back to the page with the browser's back button.
+
 ## 5.1.0
 
 - Preview: the sample shows browser and operating system by name (the code on hover) and covers every website with matches instead of only the first one.

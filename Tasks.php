@@ -31,11 +31,9 @@ class Tasks extends \Piwik\Plugin\Tasks
         if ($budget <= 0) {
             return;
         }
-        // Never lower an unlimited limit (CLI) or an already larger one.
-        $limit = (int) ini_get('max_execution_time');
-        if ($limit !== 0 && $limit < $budget + MatomoRunnerLock::TTL) {
-            @set_time_limit($budget + MatomoRunnerLock::TTL);
-        }
+        // Raise the time limit to the budget plus the lock's TTL, never lower it; on a host that does not allow raising
+        // it (disable_functions), work for half of the limit it keeps.
+        $budget = (new PhpRuntime())->budgetFor($budget, MatomoRunnerLock::TTL);
         // The runner calls Matomo core (segment SQL, archive invalidation, data subject deletion), which check access;
         // not every task trigger guarantees a super user. Site lookups no longer depend on it.
         Access::doAsSuperUser(function () use ($budget) {

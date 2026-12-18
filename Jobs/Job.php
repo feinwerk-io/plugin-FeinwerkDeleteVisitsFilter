@@ -23,6 +23,8 @@ final class Job
     public const SOURCE_API = 'api';
     public const SOURCE_CONSOLE = 'console';
     public const SOURCE_RULE = 'rule';
+    /** one visit deleted from the button in Matomo's visitor log */
+    public const SOURCE_VISITORLOG = 'visitorlog';
 
     public ?int $idJob = null;
     public string $status = self::STATUS_QUEUED;

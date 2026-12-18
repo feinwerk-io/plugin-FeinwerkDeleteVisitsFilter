@@ -7,7 +7,11 @@
         {{ translate('FeinwerkDeleteVisitsFilter_WarningText') }}
       </Alert>
     </ContentBlock>
-    <RunningJobs :site-names="siteNames" :background-budget="backgroundBudget" />
+    <RunningJobs
+      :site-names="siteNames"
+      :background-budget="backgroundBudget"
+      @show-history="setTab('history')"
+    />
     <div class="fwdvf-tabs" role="tablist">
       <button
         v-for="(item, index) in tabs"

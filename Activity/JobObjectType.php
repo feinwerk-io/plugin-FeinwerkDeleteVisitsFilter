@@ -11,7 +11,7 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Activity;
 
 use Piwik\Piwik;
 
-/** The object type of deletion jobs in the activity log (own type: at most 30 characters, the house's fw prefix). */
+/** The object type of deletion jobs in the activity log (own type: at most 30 characters, the fw prefix). */
 final class JobObjectType
 {
     public const TYPE = 'fw_dvf_deletion';
