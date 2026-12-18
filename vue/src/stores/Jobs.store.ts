@@ -5,41 +5,37 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
-import { Matomo, NotificationsStore, translate } from 'CoreHome';
+import { reactive } from 'vue';
 import {
   cancelJob, errorMessage, getJob, processJobs,
 } from '../api';
-import { formatCount } from '../labels';
 import { JobsLoop } from '../lib/jobsLoop';
+import { withoutResult, withResult } from '../lib/results';
 import { Job } from '../types';
 
-function notifyFinished(job: Job): void {
-  let message: string;
-  let context: 'success' | 'error' | 'info';
-  if (job.status === 'done') {
-    message = translate('FeinwerkDeleteVisitsFilter_JobFinished', job.idjob, formatCount(job.deleted_visits));
-    context = 'success';
-  } else if (job.status === 'failed') {
-    message = translate(
-      'FeinwerkDeleteVisitsFilter_ErrorJobFailed',
-      job.idjob,
-      Matomo.helper.htmlEntities(job.error || ''),
-    );
-    context = 'error';
-  } else {
-    message = translate('FeinwerkDeleteVisitsFilter_ErrorJobCancelled', job.idjob);
-    context = 'info';
-  }
-  NotificationsStore.show({
-    message, context, id: `fwdvf-job-${job.idjob}`, type: 'transient',
-  });
+export interface JobResultsState {
+  list: Job[];
 }
+
+/**
+ * Finished deletions stay where the user started them, as one line each with "Show in History"
+ * and "Dismiss", until the user hides them or reloads the page.
+ */
+export const JobResults = {
+  state: reactive<JobResultsState>({ list: [] }),
+  add(job: Job): void {
+    this.state.list = withResult(this.state.list, job);
+  },
+  dismiss(idJob: number): void {
+    this.state.list = withoutResult(this.state.list, idJob);
+  },
+};
 
 export default new JobsLoop({
   processJobs,
   getJob,
   cancelJob,
-  finished: notifyFinished,
+  finished: (job) => JobResults.add(job),
   describeError: errorMessage,
   wait: (ms) => new Promise((resolve) => {
     setTimeout(resolve, ms);

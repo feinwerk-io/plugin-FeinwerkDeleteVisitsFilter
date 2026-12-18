@@ -13,6 +13,7 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 16px;
+    margin-bottom: 16px;
 
     // Matomo's field markup: .row centres a flex item with auto margins, the select sits in a half-width column
     // next to an empty help column, and .input-field adds a bottom margin below the select.
@@ -45,7 +46,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
+    gap: 8px 12px;
   }
 
   // The segment comes last and stays narrow, so status, count and actions keep their place.
@@ -105,9 +106,10 @@
     }
 
     // !important: Matomo's entity table sets the first cell's left padding and every cell's bottom border with
-    // !important (CoreHome _entityTable.less, Matomo 5 and 6); the row's border stays the line between deletions.
-    .fwdvf-table td,
-    .fwdvf-table td:first-child {
+    // !important (CoreHome _entityTable.less, Morpheus table.dataTable tr:not(.subDataTableContainer) td, Matomo 5
+    // and 6), so the selector outweighs both; the row's border stays the line between deletions.
+    table.fwdvf-table.dataTable tr:not(.subDataTableContainer) td,
+    table.fwdvf-table.dataTable tr:not(.subDataTableContainer) td:first-child {
       padding: 3px 0 !important;
       border: 0 !important;
       text-align: left;
@@ -124,8 +126,9 @@
       max-width: 100%;
     }
 
-    .fwdvf-table tr.fwdvf-details td,
-    .fwdvf-table tr.fwdvf-details td:first-child {
+    // the details of an opened deletion keep their room inside the tint (as heavy as the cell rule above)
+    table.fwdvf-table.dataTable tr.fwdvf-details:not(.subDataTableContainer) td,
+    table.fwdvf-table.dataTable tr.fwdvf-details:not(.subDataTableContainer) td:first-child {
       padding: 8px !important;
     }
   }

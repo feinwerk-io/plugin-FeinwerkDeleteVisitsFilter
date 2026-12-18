@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Feedback thumbs ("Does deleting visits work as expected?") and the support link next to them, the server side of the
- * Feinwerk feedback kit (house rule docs/feedback-bar.md, kit of Feinwerk Email Reports Pro). The vote goes from the
+ * Feinwerk feedback kit, which every Feinwerk plugin ships. The vote goes from the
  * Matomo server to Feinwerk's store (POST /api/v1/feedback): plugin, versions, question, vote, browser family and UI
  * language, nothing about the user, the website or the deleted visits. config.ini [FeinwerkDeleteVisitsFilter]
  * feedback = 0 switches it off.
@@ -28,6 +28,7 @@ class PluginFeedback
     /** the questions (store "topic") this plugin asks; the API accepts only these */
     public const TOPICS = ['delete_visits'];
     public const DEFAULT_STORE = 'https://plugins.feinwerk.io';
+    private const CONNECTOR_FACTORY = '\\Piwik\\Plugins\\FeinwerkMarketplaceConnector\\MarketplaceClientFactory';
     private const TIMEOUT = 3; // seconds; the same in every plugin (feedback kit)
     /**
      * Sent instead of the visitor's browser string: without it Matomo's HTTP client forwards the browser's full
@@ -162,13 +163,22 @@ class PluginFeedback
             && !in_array(strtolower(trim((string) $value)), ['0', '', 'off', 'no', 'false'], true);
     }
 
-    /** The store the connector talks to (a test store too), else Feinwerk's store. */
-    public static function endpoint(): string
+    /**
+     * The store the connector talks to (a test store too), else Feinwerk's store.
+     *
+     * @param string $factoryClass the connector's client factory (a test passes its own)
+     * @param (callable(): bool)|null $isActivated whether the connector is activated (null: ask Matomo)
+     */
+    public static function endpoint(string $factoryClass = self::CONNECTOR_FACTORY, ?callable $isActivated = null): string
     {
-        $factory = '\Piwik\Plugins\FeinwerkMarketplaceConnector\MarketplaceClientFactory';
+        $factory = $factoryClass;
         $base = '';
         try {
-            if (class_exists($factory) && method_exists($factory, 'url')) {
+            $isActivated = $isActivated ?? static function (): bool {
+                return \Piwik\Plugin\Manager::getInstance()->isPluginActivated('FeinwerkMarketplaceConnector');
+            };
+            // a deactivated connector's settings do not count (and its class is not loaded)
+            if ($isActivated() && class_exists($factory) && method_exists($factory, 'url')) {
                 $base = (string) $factory::url();
             }
         } catch (\Throwable $e) {

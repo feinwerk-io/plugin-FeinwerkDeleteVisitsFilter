@@ -78,6 +78,19 @@ export function toEditorEncoding(definition: string): string {
   return result;
 }
 
+/**
+ * Matomo's segment editor draws a row per condition and asks the server for value suggestions
+ * per row, so a long list (hundreds of IP addresses) would send hundreds of requests and stall
+ * the page.
+ */
+export const EDITOR_MAX_CONDITIONS = 20;
+
+/** Whether the segment editor can show the API-encoded definition; longer ones open as text. */
+export function fitsTheEditor(definition: string): boolean {
+  const trimmed = definition.trim();
+  return trimmed === '' || conditions(trimmed).length <= EDITOR_MAX_CONDITIONS;
+}
+
 /** Same limit as the server, which checks strlen() (UTF-8 bytes). */
 export const SEGMENT_MAX_LENGTH = 8192;
 

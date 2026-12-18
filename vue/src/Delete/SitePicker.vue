@@ -43,7 +43,12 @@
           :placeholder="translate('FeinwerkDeleteVisitsFilter_WebsitePattern')"
           @keydown.enter.prevent="addMatching()"
         />
-        <button type="button" class="btn-flat" :disabled="!pattern.trim()" @click="addMatching()">
+        <button
+          type="button"
+          class="btn btn-outline"
+          :disabled="!pattern.trim()"
+          @click="addMatching()"
+        >
           {{ translate('FeinwerkDeleteVisitsFilter_AddMatchingWebsites') }}
         </button>
         <span v-if="addedCount !== null" class="fwdvf-hint">
@@ -58,7 +63,7 @@
           {{ nameOf(id) }} <span class="fwdvf-muted">({{ id }})</span>
           <button
             type="button"
-            class="btn-flat fwdvf-remove"
+            class="fwdvf-remove"
             :title="translate('FeinwerkDeleteVisitsFilter_RemoveWebsite')"
             :aria-label="translate('FeinwerkDeleteVisitsFilter_RemoveWebsiteNamed', nameOf(id))"
             @click="remove(id)"

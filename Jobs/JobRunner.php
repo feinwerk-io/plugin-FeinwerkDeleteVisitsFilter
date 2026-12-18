@@ -12,6 +12,7 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs;
 use Piwik\Log\LoggerInterface;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Clock;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\ArchiveInvalidation;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\Cursor;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\DatabaseConnection;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\DateWindow;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\SiteDirectory;
@@ -22,11 +23,14 @@ use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\VisitSource;
 
 /**
  * Works off the job queue under the global runner lock and within a time budget. Used by the admin UI (short
- * budget per request), the hourly task and the console. Deleting is idempotent per window: log_visit goes last, so
- * a window interrupted half-way is simply scanned again.
+ * budget per request), the hourly task and the console. Each batch is noted in the progress before it is deleted
+ * and finished by id when a run stops half way; the cursor then stands at the last deleted visit.
  */
 final class JobRunner
 {
+    /** Days between a visit's first and last action that are invalidated as well, at most. */
+    private const MAX_VISIT_DAYS = 31;
+
     public const EVENT_FINISHED = 'FeinwerkDeleteVisitsFilter.jobFinished';
     public const EVENT_FAILED = 'FeinwerkDeleteVisitsFilter.jobFailed';
     public const EVENT_HELD = 'FeinwerkDeleteVisitsFilter.jobHeld';
@@ -57,7 +61,7 @@ final class JobRunner
 
     /**
      * @param int|null      $budgetSeconds null = no time limit
-     * @param int|null      $onlyJob       process only this job (console, deprecated API)
+     * @param int|null      $onlyJob       process only this job (console, deleteVisit)
      * @param callable|null $onProgress    called with the Job after every deleted batch
      */
     public function run(?int $budgetSeconds, ?int $onlyJob = null, ?callable $onProgress = null): RunResult
@@ -117,12 +121,21 @@ final class JobRunner
                 return self::FINISHED;
             }
 
+            $pending = $job->progress->pendingBatch();
+            if ($pending !== null) {
+                $outcome = $this->finishPendingBatch($job, $pending);
+                if ($outcome !== null) {
+                    return $outcome;
+                }
+                $didWork = true;
+            }
+
             $siteCount = count($job->idSites);
             while ($job->progress->siteIndex < $siteCount) {
                 $idSite = $job->idSites[$job->progress->siteIndex];
                 if (!$this->sites->exists($idSite)) {
                     $job->addMessage('FeinwerkDeleteVisitsFilter_MessageSiteSkipped', [$idSite]);
-                    $job->progress->siteIndex++;
+                    $job->progress->finishSite($idSite);
                     if (!$this->saveProgress($job)) {
                         return self::FINISHED;
                     }
@@ -130,14 +143,14 @@ final class JobRunner
                 }
 
                 $timezone = $this->sites->timezone($idSite);
-                $window = DateWindow::forLocalDays($job->dateFrom, $job->dateTo, $timezone);
+                $window = self::window($job, $timezone);
                 $after = $job->progress->cursorFor($idSite);
                 $until = $this->retrying(fn() => $this->source->windowEnd($idSite, $window, $after, $this->windowSize));
                 $matches = $this->retrying(fn() => $this->source->matches($idSite, $job->segment, $window, $after, $until));
 
                 foreach (array_chunk($matches, $job->batchSize) as $chunk) {
                     if ($didWork && $this->deadlineReached($deadline)) {
-                        return self::PAUSED; // the window is scanned again next time; deleted visits are gone by then
+                        return self::PAUSED; // the next call goes on after the last deleted visit
                     }
                     if (!$this->retrying(fn() => $this->isRunning($job->idJob))) {
                         return self::FINISHED;
@@ -145,7 +158,9 @@ final class JobRunner
                     if (!$this->extendLock()) {
                         return self::LOCK_LOST; // confirm we still own the queue before deleting anything
                     }
-                    $this->deleteChunk($job, $idSite, $timezone, $chunk);
+                    if (!$this->deleteChunk($job, $idSite, $timezone, $chunk)) {
+                        return self::FINISHED;
+                    }
                     $didWork = true;
                     if (!$this->saveProgress($job)) {
                         return self::FINISHED;
@@ -159,7 +174,7 @@ final class JobRunner
                     return self::LOCK_LOST; // do not advance the cursor without the lock
                 }
                 if ($until === null) {
-                    $job->progress->siteIndex++;
+                    $job->progress->finishSite($idSite);
                 } else {
                     $job->progress->setCursor($idSite, $until);
                 }
@@ -214,7 +229,7 @@ final class JobRunner
             if (!$this->sites->exists($idSite)) {
                 continue;
             }
-            $window = DateWindow::forLocalDays($job->dateFrom, $job->dateTo, $this->sites->timezone($idSite));
+            $window = self::window($job, $this->sites->timezone($idSite));
             $total += (int) $this->retrying(fn() => $this->source->count($idSite, $job->segment, $window));
             if (!$this->extendLock()) {
                 return null;
@@ -225,19 +240,31 @@ final class JobRunner
     }
 
     /**
-     * @param list<array{idvisit: int, time: string}> $chunk
+     * Invalidates the days of a batch, notes the batch in the progress, deletes it and invalidates the days again. The
+     * caller saves the progress afterwards; the cursor then stands at the batch's last visit, so a pause goes on from
+     * there instead of scanning the window again (everything matching up to it is deleted).
+     *
+     * @param list<array{idvisit: int, time: string, first?: string}> $chunk in time order
+     * @return bool false when the job is no longer running (nothing deleted)
      */
-    private function deleteChunk(Job $job, int $idSite, string $timezone, array $chunk): void
+    private function deleteChunk(Job $job, int $idSite, string $timezone, array $chunk): bool
     {
-        $days = array_values(array_unique(array_map(
-            fn(array $visit) => DateWindow::localDayOf($visit['time'], $timezone),
-            $chunk
-        )));
+        $days = self::localDays($chunk, $timezone);
         // Distinct days are only counted for display; every batch invalidates its days again (before and after the
         // purge), because archiving may have run in between and would otherwise keep reports from partly deleted logs.
         $job->progress->addInvalidatedDays($idSite, $days);
         // Before deleting: after a crash between both steps the visits would be gone and the days forgotten.
         $this->retrying(fn() => $this->invalidation->invalidate($idSite, $days));
+        $last = end($chunk);
+        $job->progress->startBatch(
+            $idSite,
+            array_map(fn(array $visit) => (int) $visit['idvisit'], $chunk),
+            $days,
+            (string) $last['time']
+        );
+        if (!$this->saveProgress($job)) {
+            return false;
+        }
 
         $result = $this->retrying(fn() => $this->purger->purge($idSite, $chunk));
         // After deleting: archiving may have run between the first call and the purge and rebuilt reports from rows
@@ -246,6 +273,8 @@ final class JobRunner
         $job->deletedVisits += $result->deletedVisits;
         $job->addDeletedRows($result->rowsPerTable);
         $job->progress->batches++;
+        $job->progress->endBatch();
+        $job->progress->setCursor($idSite, new Cursor($last['time'], (int) $last['idvisit']));
 
         $this->logger->info('FeinwerkDeleteVisitsFilter: job {job}, site {site}: deleted {count} visits ({total} in total)', [
             'job' => $job->idJob,
@@ -253,6 +282,85 @@ final class JobRunner
             'count' => $result->deletedVisits,
             'total' => $job->deletedVisits,
         ]);
+
+        return true;
+    }
+
+    /**
+     * Deletes the batch an earlier run had started (see JobProgress::startBatch) by id, without the segment, and
+     * invalidates its days again. Only visits that still exist on that website and started before the batch's latest
+     * last action are deleted (an id the database gave out again belongs to a newer visit); the others were deleted
+     * by the earlier run and count as deleted.
+     *
+     * @param array{site: int, ids: list<int>, days: list<string>, until: string} $pending
+     * @return string|null an outcome of process() to return, null to go on with the job
+     */
+    private function finishPendingBatch(Job $job, array $pending): ?string
+    {
+        if (!$this->retrying(fn() => $this->isRunning($job->idJob))) {
+            return self::FINISHED;
+        }
+        if (!$this->extendLock()) {
+            return self::LOCK_LOST;
+        }
+        if ($pending['ids'] !== [] && $pending['until'] !== '' && $this->sites->exists($pending['site'])) {
+            $present = $this->retrying(
+                fn() => $this->source->present($pending['site'], $pending['ids'], $pending['until'])
+            );
+            if ($present !== []) {
+                $visits = array_map(fn(int $id) => ['idvisit' => $id, 'time' => $pending['until']], $present);
+                $result = $this->retrying(fn() => $this->purger->purge($pending['site'], $visits));
+                $job->deletedVisits += $result->deletedVisits;
+                $job->addDeletedRows($result->rowsPerTable);
+            }
+            $this->retrying(fn() => $this->invalidation->invalidate($pending['site'], $pending['days']));
+            $job->deletedVisits += count($pending['ids']) - count($present);
+            $job->progress->batches++;
+        }
+        $job->progress->endBatch();
+
+        return $this->saveProgress($job) ? null : self::FINISHED;
+    }
+
+    /**
+     * The job's days in the website's timezone, limited to visits that started up to the job's creation: a deletion
+     * takes the visits that existed when it was confirmed, not those that start while it waits or runs.
+     */
+    private static function window(Job $job, string $timezone): DateWindow
+    {
+        return DateWindow::forLocalDays($job->dateFrom, $job->dateTo, $timezone)->startedUpTo($job->createdAt);
+    }
+
+    /**
+     * The local days of a batch: the day of each visit's last action (the day of its visit reports) and of its first
+     * action (a visit that crosses midnight has actions and conversions in the day before as well).
+     *
+     * @param list<array{idvisit: int, time: string, first?: string}> $visits
+     * @return list<string> distinct, sorted
+     */
+    private static function localDays(array $visits, string $timezone): array
+    {
+        $days = [];
+        foreach ($visits as $visit) {
+            $last = DateWindow::localDayOf($visit['time'], $timezone);
+            $days[$last] = true;
+            if (($visit['first'] ?? '') === '') {
+                continue;
+            }
+            $first = DateWindow::localDayOf($visit['first'], $timezone);
+            $days[$first] = true;
+            // a visit over several days (Matomo's create_new_visit_after_midnight = 0) has actions on the days between
+            // too; a span longer than MAX_VISIT_DAYS is no real visit (broken data), its first and last day suffice
+            $day = new \DateTimeImmutable($first);
+            $end = new \DateTimeImmutable($last);
+            for ($i = 0; $i < self::MAX_VISIT_DAYS && ($day = $day->modify('+1 day')) < $end; $i++) {
+                $days[$day->format('Y-m-d')] = true;
+            }
+        }
+        $days = array_keys($days);
+        sort($days);
+
+        return $days;
     }
 
     /**

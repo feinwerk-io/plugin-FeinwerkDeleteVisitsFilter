@@ -25,6 +25,8 @@ background until they are done.
   on the console without a time limit.
 - **Clean data, correct reports:** visits are removed with all their data from Matomo's raw data tables, with the same
   routine as Matomo's GDPR tool, and the affected days are processed again automatically.
+- **One visit from the Visits Log:** switch on the delete button in the plugin's settings, and super users can delete
+  a single visit straight from Matomo's Visits Log, after a confirmation that names it.
 - **History:** every deletion with who started it, websites, segment, status, deleted visits and duration. "Use as
   template" starts a new deletion with the same settings, "Try again" continues a failed one.
 - **Console and API** for scripts and cron jobs, light and dark mode, English, German, French, Spanish and Italian.
@@ -90,12 +92,18 @@ migrated. The previous console command `deletevisitsfilter:delete` keeps working
 4. **Check matches** shows the matching visits per website, a sample of visits (with the visitor profile) and a
    link to the visitor log. Nothing is deleted yet.
 5. **Delete … visits** starts the deletion. From 10,000 visits on you must confirm by typing the number of visits.
+   Only visits that started before you confirm are deleted; visits that start later are kept.
 
 Running deletions show progress, speed and the estimated remaining time. You can cancel them, reload the page or
 close it: they continue in the background (if background processing is switched off in the settings, keep the page
 open or use the console command). If the console or the background task is already working, the page tells
 you so. The "History" tab lists all deletions with filters and details; "Use as template" fills the form with the
 settings of an earlier deletion and "Try again" continues a failed one.
+
+**Delete one visit from the Visits Log.** Switch on "Delete button in the Visits Log" under Administration → System →
+General settings → Feinwerk Delete Visits Filter. Super users then see a delete button at every visit of Matomo's Visits
+Log; after a confirmation it deletes exactly this visit, and the History lists it with the source "Visits Log". Only
+super users see the button and can change the setting; it is off by default.
 
 The admin page supports Matomo's dark mode: it follows the theme you choose in Matomo (light, dark or automatic).
 
@@ -144,12 +152,12 @@ website's time zone; errors in the input answer with HTTP 400 and name the param
 | Method | Purpose |
 |---|---|
 | `FeinwerkDeleteVisitsFilter.previewDeletion` | Check first: matches per website, total and a sample of visits, nothing is deleted |
-| `FeinwerkDeleteVisitsFilter.createJob` | Queue a deletion; with `expectedVisits` nothing is queued when the number of matching visits differs from the one you checked, `dryRun=1` only counts |
+| `FeinwerkDeleteVisitsFilter.createJob` | Queue a deletion of the matching visits that started up to its creation (later visits are kept); with `expectedVisits` nothing is queued when the number of matching visits differs from the one you checked, `dryRun=1` only counts |
 | `FeinwerkDeleteVisitsFilter.processJobs` | Work on the queue for up to 15 seconds; returns the active deletions |
 | `FeinwerkDeleteVisitsFilter.getJob` / `getJobs` | One deletion / the history (filters `status`, `source`) |
 | `FeinwerkDeleteVisitsFilter.cancelJob` / `retryJob` | Stop a deletion / continue a failed one |
+| `FeinwerkDeleteVisitsFilter.deleteVisit` | Delete one visit by `idSite` and `idVisit`, as the button in the Visits Log does |
 | `FeinwerkDeleteVisitsFilter.countVisits` | Number of matching visits |
-| `FeinwerkDeleteVisitsFilter.deleteVisits` | Deprecated: deletes within one request, without check; use `createJob` |
 
 A safe deletion in three calls (here with curl; `TOKEN` is your token):
 
@@ -180,6 +188,8 @@ More calls:
     # only count
     ... -d method=FeinwerkDeleteVisitsFilter.countVisits -d idSite=all -d segment='referrerUrl=@seo-offers.example' \
         -d dateFrom=2026-10-01 -d dateTo=2026-10-31
+
+Over HTTP, Matomo cuts plain lists (`getJobs`, `findVisits`) to 100 rows unless the request has `filter_limit` (`-1`: all).
 
 Job times (`created_at`, `started_at`, `finished_at`, `heartbeat_at`) are UTC; messages are translation keys with
 parameters. Each method's docblock in `API.php` lists every parameter and the fields of the result.

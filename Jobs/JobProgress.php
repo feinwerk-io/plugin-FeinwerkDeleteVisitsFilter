@@ -19,13 +19,31 @@ final class JobProgress
     /** Number of deletion batches executed so far. */
     public int $batches = 0;
 
-    /** @var array<int, Cursor> idsite => end of the last completely processed window */
+    /**
+     * idsite => the last visit up to which everything matching is deleted (the end of a scanned window or the last
+     * visit of a deleted batch). Dropped when the website is finished, so the progress stays small for many websites.
+     *
+     * @var array<int, Cursor>
+     */
     private array $cursors = [];
 
+    /** distinct days counted for websites already finished */
+    private int $invalidatedDone = 0;
+
     /**
-     * Per website the last counted local day and the number of distinct days counted. Days of one website arrive in
-     * non-decreasing order (windows are ordered by time and visits only ever move forward), so this stays small
-     * however long the date range is.
+     * The batch being deleted, saved before the purge and cleared after it. Matomo deletes a visit's actions and
+     * conversions before the visit itself, each in its own statement: after a crash in between, the visit may no
+     * longer match a segment on actions or conversions, so the next run deletes these visits by id first.
+     *
+     * @var array{site: int, ids: list<int>, days: list<string>, until: string}|null
+     */
+    private ?array $pending = null;
+
+    /**
+     * Per website the last counted local day and the number of distinct days counted, so this stays small however long
+     * the date range is. Days of one website arrive nearly in order (windows are ordered by time); a day before the
+     * last counted one (the first-action day of a visit that crossed midnight) is not counted again. The count is shown
+     * to the user only; archive invalidation always uses every day of a batch.
      *
      * @var array<int, array{last: string, count: int}>
      */
@@ -39,6 +57,41 @@ final class JobProgress
     public function setCursor(int $idSite, Cursor $cursor): void
     {
         $this->cursors[$idSite] = $cursor;
+    }
+
+    /** The website at siteIndex is done: on to the next one, keeping only its count of days. */
+    public function finishSite(int $idSite): void
+    {
+        unset($this->cursors[$idSite]);
+        $this->invalidatedDone += $this->invalidated[$idSite]['count'] ?? 0;
+        unset($this->invalidated[$idSite]);
+        $this->siteIndex++;
+    }
+
+    /**
+     * @param list<int>    $ids
+     * @param list<string> $days  local days already invalidated for these visits
+     * @param string       $until the latest last action time (UTC) of these visits
+     */
+    public function startBatch(int $idSite, array $ids, array $days, string $until): void
+    {
+        $this->pending = [
+            'site' => $idSite,
+            'ids' => array_values($ids),
+            'days' => array_values($days),
+            'until' => $until,
+        ];
+    }
+
+    /** @return array{site: int, ids: list<int>, days: list<string>, until: string}|null */
+    public function pendingBatch(): ?array
+    {
+        return $this->pending;
+    }
+
+    public function endBatch(): void
+    {
+        $this->pending = null;
     }
 
     /**
@@ -65,7 +118,7 @@ final class JobProgress
 
     public function invalidatedCount(): int
     {
-        return array_sum(array_column($this->invalidated, 'count'));
+        return $this->invalidatedDone + array_sum(array_column($this->invalidated, 'count'));
     }
 
     public function toArray(): array
@@ -75,6 +128,8 @@ final class JobProgress
             'batches' => $this->batches,
             'cursors' => (object) array_map(fn(Cursor $cursor) => $cursor->toArray(), $this->cursors),
             'invalidated' => (object) $this->invalidated,
+            'invalidated_done' => $this->invalidatedDone,
+            'pending' => $this->pending,
         ];
     }
 
@@ -83,6 +138,16 @@ final class JobProgress
         $progress = new self();
         $progress->siteIndex = (int) ($data['site_index'] ?? 0);
         $progress->batches = (int) ($data['batches'] ?? 0);
+        $progress->invalidatedDone = (int) ($data['invalidated_done'] ?? 0);
+        $pending = $data['pending'] ?? null;
+        if (is_array($pending) && isset($pending['site'], $pending['ids']) && is_array($pending['ids'])) {
+            $progress->pending = [
+                'site' => (int) $pending['site'],
+                'ids' => array_values(array_map('intval', $pending['ids'])),
+                'days' => array_values(array_map('strval', (array) ($pending['days'] ?? []))),
+                'until' => (string) ($pending['until'] ?? ''),
+            ];
+        }
         foreach (($data['cursors'] ?? []) as $idSite => $cursor) {
             $progress->cursors[(int) $idSite] = Cursor::fromArray($cursor);
         }

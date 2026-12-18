@@ -11,10 +11,12 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter;
 
 use Piwik\Container\StaticContainer;
 use Piwik\Option;
+use Piwik\Piwik;
 use Piwik\Plugin;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Feedback\PluginFeedback;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobStore;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Promo\PromoPlacements;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\VisitorLog\DeleteButton;
 
 class FeinwerkDeleteVisitsFilter extends Plugin
 {
@@ -29,6 +31,8 @@ class FeinwerkDeleteVisitsFilter extends Plugin
             // Feinwerk promotion kit: banner on the admin home, context boxes at the end of matching report pages
             'Template.beforeContent'                 => 'addPromoBanner',
             'Widget.filterWidgets'                   => 'addPromoBoxes',
+            // the delete button at every visit of Matomo's Visits Log, below its actions (super users, when switched on)
+            'Live.visitorLogViewAfterActionsInfo'    => 'addVisitorLogButton',
         ];
     }
 
@@ -64,23 +68,37 @@ class FeinwerkDeleteVisitsFilter extends Plugin
         $cssFiles[] = 'plugins/FeinwerkDeleteVisitsFilter/stylesheets/promo.css';
         $cssFiles[] = 'plugins/FeinwerkDeleteVisitsFilter/stylesheets/feinwerklogo.css';
         $cssFiles[] = 'plugins/FeinwerkDeleteVisitsFilter/stylesheets/connectorinstaller.css';
+        $cssFiles[] = 'plugins/FeinwerkDeleteVisitsFilter/stylesheets/visitorlog.css';
     }
 
     public function getJsFiles(array &$jsFiles): void
     {
         $jsFiles[] = 'plugins/FeinwerkDeleteVisitsFilter/javascripts/promo.js';
         $jsFiles[] = 'plugins/FeinwerkDeleteVisitsFilter/javascripts/connectorinstaller.js';
+        $jsFiles[] = 'plugins/FeinwerkDeleteVisitsFilter/javascripts/visitorlog.js';
     }
 
     /**
      * Template.beforeContent: the banner of the Feinwerk promotion kit at the top of Matomo's admin home, once per page
-     * across all Feinwerk plugins (Template.adminHome renders far below the Marketplace blocks; Peter, 2026-11-13).
+     * across all Feinwerk plugins (Template.adminHome renders far below the Marketplace blocks).
      */
     public function addPromoBanner(&$out, $type = null, $module = null, $action = null): void
     {
-        if (PromoPlacements::isAdminHome($type, $module, $action)) {
-            PromoPlacements::adminHome($out);
-        }
+        PromoPlacements::beforeContent($out, $type, $module, $action);
+    }
+
+    /**
+     * Live.visitorLogViewAfterActionsInfo, once per visit of Matomo's Visits Log: the delete button for super users
+     * when the setting is on, at the end of the visit's actions (the top right corner belongs to Matomo's profile link).
+     *
+     * @param string $out the row's HTML before its actions, appended to
+     * @param mixed  $visitor the visit (a DataTable row)
+     */
+    public function addVisitorLogButton(&$out, $visitor = null): void
+    {
+        $html = (string) $out;
+        DeleteButton::append($html, $visitor);
+        $out = $html;
     }
 
     /** Widget.filterWidgets: the context boxes of the Feinwerk promotion kit at the end of matching report pages. */
@@ -91,10 +109,25 @@ class FeinwerkDeleteVisitsFilter extends Plugin
 
     public function getClientSideTranslationKeys(array &$translationKeys): void
     {
-        // Everything in lang/en.json: the admin page is the only client of these texts.
-        $translations = json_decode((string) file_get_contents(__DIR__ . '/lang/en.json'), true);
-        foreach (array_keys($translations['FeinwerkDeleteVisitsFilter'] ?? []) as $key) {
-            $translationKeys[] = 'FeinwerkDeleteVisitsFilter_' . $key;
+        array_push($translationKeys, ...self::clientSideTranslationKeys(Piwik::getModule()));
+    }
+
+    /**
+     * Matomo writes the client-side texts into every page it renders, the dashboard and every report included. Only
+     * this plugin's own pages (the admin page's Vue app) use them, so other pages get none of them.
+     *
+     * @return string[] all keys of lang/en.json on this plugin's pages, none elsewhere
+     */
+    public static function clientSideTranslationKeys(string $module): array
+    {
+        if ($module !== 'FeinwerkDeleteVisitsFilter') {
+            return [];
         }
+        $translations = json_decode((string) file_get_contents(__DIR__ . '/lang/en.json'), true);
+
+        return array_map(
+            fn(string $key) => 'FeinwerkDeleteVisitsFilter_' . $key,
+            array_keys($translations['FeinwerkDeleteVisitsFilter'] ?? [])
+        );
     }
 }

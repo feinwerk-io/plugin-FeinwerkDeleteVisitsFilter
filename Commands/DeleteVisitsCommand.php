@@ -12,6 +12,7 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Commands;
 use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
 use Piwik\Plugin\ConsoleCommand;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Input\BatchSize;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Input\InvalidInputException;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\DeletionPreview;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\Job;
@@ -31,7 +32,8 @@ class DeleteVisitsCommand extends ConsoleCommand
         $this->addRequiredArgument('segment', 'Segment filter (e.g. visitIp==192.168.1.1)');
         $this->addRequiredArgument('date-from', 'First day (YYYY-MM-DD, in the website\'s timezone)');
         $this->addRequiredArgument('date-to', 'Last day (YYYY-MM-DD, inclusive)');
-        $this->addOptionalArgument('batch-size', 'Visits per batch (100-10000)', '');
+        // no default here (Matomo types it null): an omitted batch size is null and takes the setting's default
+        $this->addOptionalArgument('batch-size', 'Visits per batch (100-10000)');
         $this->addNoValueOption('dry-run', null, 'Only show the matching visits, delete nothing');
         $this->addNoValueOption('yes', 'y', 'Do not ask for confirmation');
     }
@@ -42,6 +44,17 @@ class DeleteVisitsCommand extends ConsoleCommand
         $input = $this->getInput();
         $output = $this->getOutput();
         $args = [$input->getArgument('idsite'), $input->getArgument('segment'), $input->getArgument('date-from'), $input->getArgument('date-to')];
+        $batchSize = $input->getArgument('batch-size');
+        if ($batchSize !== null && !preg_match('/^\d{1,9}$/', trim((string) $batchSize))) {
+            $output->writeln(sprintf(
+                '<error>batch-size expects a whole number of visits per batch (%d to %d), got "%s".</error>',
+                BatchSize::MIN,
+                BatchSize::MAX,
+                trim((string) $batchSize)
+            ));
+
+            return self::FAILURE;
+        }
 
         try {
             $summary = StaticContainer::get(DeletionPreview::class)->build(...[...$args, 0]);
@@ -67,7 +80,10 @@ class DeleteVisitsCommand extends ConsoleCommand
 
             return self::SUCCESS;
         }
-        $question = sprintf('Delete %s visits? This cannot be undone. [y/N] ', number_format($summary['total']));
+        $question = sprintf(
+            'Delete %s visits? This cannot be undone. Visits that start after your answer are kept. [y/N] ',
+            number_format($summary['total'])
+        );
         if (!$input->getOption('yes') && !$input->isInteractive()) {
             $output->writeln('<error>Add --yes to delete without confirmation (non-interactive run).</error>');
 
@@ -80,7 +96,7 @@ class DeleteVisitsCommand extends ConsoleCommand
         }
 
         $job = StaticContainer::get(JobFactory::class)->create(
-            ...[...$args, $input->getArgument('batch-size'), (int) (new SystemSettings())->defaultBatchSize->getValue(), Job::SOURCE_CONSOLE, null]
+            ...[...$args, $batchSize, (int) (new SystemSettings())->defaultBatchSize->getValue(), Job::SOURCE_CONSOLE, null, $summary['total']]
         );
         $output->writeln(sprintf('<info>Job #%d created, deleting…</info>', $job->idJob));
         $output->writeln(sprintf(

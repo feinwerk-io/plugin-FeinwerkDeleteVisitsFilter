@@ -1,5 +1,5 @@
 /*
- * Feinwerk promotion kit (docs/promo-kit.md; markup in templates/_promo.twig and templates/_promoBox.twig): the tip
+ * Feinwerk promotion kit (markup in templates/_promo.twig and templates/_promoBox.twig): the tip
  * line, the admin home banner and the context boxes.
  * - "Hide" keeps a message out of this browser for 30 days (localStorage fwpromo:<id>:dismissed holds the time of the
  *   dismissal) and removes every notice of that message on the page.
@@ -10,16 +10,21 @@
  * Several Feinwerk plugins ship this file, in different versions. window.fwpromoKit holds the version that runs: an equal
  * or newer copy leaves the page to it. This copy (version 3) also runs after an older one (version 2: "the first copy
  * wins", without the compact logo or session-only hiding in demo), fits the lines that copy showed, takes out demo
- * notices hidden this session, and takes the clicks on the x first (capture phase), so no load order loses them
- * (tests/js/run-promo-check.sh).
- * Version 4 (2026-11-23): a line too short for its sentence drops the sentence entirely and keeps logo mark, link and x
- * (Peter: "Compact: logo, link, x"; never a cut fragment), the link is never cut, the focus moves on after an x, and
- * the admin home banner moves below Matomo's own notices (Peter: "Below Matomo's notices").
+ * notices hidden this session, and takes the clicks on the x first (capture phase), so no load order loses them.
+ * Version 4: a line too short for its sentence drops the sentence entirely and keeps logo mark, link and x,
+ * the link is never cut, the focus moves on after an x, and
+ * the admin home banner moves below Matomo's own notices.
+ * Version 5: a compact line shows its sentence only when it fits whole, else
+ * none (a phone at 390 px showed "UTM-Builder und Nam..."); lines an older copy measured first are measured again
+ * (data-fwpromo-fit holds the version); after an x with nothing after it the focus goes to the control before it.
+ * Version 6: a link with a short form
+ * (.fwpromo-line__link-short) shows it where the full link does not fit even without the sentence
+ * (fwpromo-line--short); a phone at 390 px was made wider than the screen by the connector's long link.
  */
 (function () {
     'use strict';
 
-    var VERSION = 4;
+    var VERSION = 6;
     if ((window.fwpromoKit || 0) >= VERSION) {
         return;
     }
@@ -69,6 +74,13 @@
                 return;
             }
         }
+        // version 5: nothing after it, so the control before it (never the page start)
+        for (var j = all.length - 1; j >= 0; j--) {
+            if (!node.contains(all[j]) && (node.compareDocumentPosition(all[j]) & 2) && all[j].offsetParent !== null) {
+                all[j].focus();
+                return;
+            }
+        }
     }
 
     function remove(notice) {
@@ -88,7 +100,7 @@
     // link and the x shows only the round mark (class fwpromo-line--compact); measured when the line shows and whenever
     // its width changes, so a narrow dashboard widget gets it as well as a phone.
     // A line that leaves the sentence less than SENTENCE px drops it entirely (fwpromo-line--bare): logo mark, link and x
-    // stay, never a cut fragment such as a single letter (UI review 2026-11-23).
+    // stay, never a cut fragment such as a single letter.
     var SENTENCE = 120;
     function fit(line) {
         var logo = line.querySelector('.fwlogo');
@@ -96,12 +108,21 @@
         if (!logo || !text) {
             return;
         }
-        line.classList.remove('fwpromo-line--compact', 'fwpromo-line--bare');
+        line.classList.remove('fwpromo-line--compact', 'fwpromo-line--bare', 'fwpromo-line--short');
         if (text.clientWidth < 160 || logo.scrollWidth > logo.clientWidth + 1) {
             line.classList.add('fwpromo-line--compact');
         }
-        if (text.clientWidth < SENTENCE) {
+        // version 5: measured with the compact logo, a compact line keeps its sentence only when it fits whole
+        if (text.clientWidth < SENTENCE
+            || (line.classList.contains('fwpromo-line--compact') && text.scrollWidth > text.clientWidth + 1)
+        ) {
             line.classList.add('fwpromo-line--bare');
+        }
+        // version 6: still wider than its place without the sentence: the link's short form, the full one in its title
+        if (line.classList.contains('fwpromo-line--bare') && line.querySelector('.fwpromo-line__link-short')
+            && line.scrollWidth > line.clientWidth + 1
+        ) {
+            line.classList.add('fwpromo-line--short');
         }
     }
 
@@ -119,16 +140,25 @@
     var resizeObserver = typeof window.ResizeObserver === 'function'
         ? new window.ResizeObserver(function (entries) {
             entries.forEach(function (entry) {
+                // a line that left the page (its widget reloaded) is no longer watched
+                if (entry.target.isConnected === false) {
+                    resizeObserver.unobserve(entry.target);
+                    return;
+                }
                 fit(entry.target);
             });
         })
         : null;
 
     function watch(notice) {
-        if (!notice.classList.contains('fwpromo-line') || notice.hasAttribute('data-fwpromo-fit')) {
+        // an older copy that measured the line first set a lower version (1): this copy measures it again and keeps
+        // it measured (its observer runs after the older one's, so its result stays)
+        if (!notice.classList.contains('fwpromo-line')
+            || parseInt(notice.getAttribute('data-fwpromo-fit') || '0', 10) >= VERSION
+        ) {
             return;
         }
-        notice.setAttribute('data-fwpromo-fit', '1');
+        notice.setAttribute('data-fwpromo-fit', String(VERSION));
         fit(notice);
         if (resizeObserver) {
             resizeObserver.observe(notice);
@@ -191,14 +221,30 @@
         });
     }, true);
 
+    // Matomo pages change all the time (row hovers, tooltips, Live widgets): only added nodes that are or hold a line
+    // or a box start a look at the page, at most once per frame
+    function brings(records) {
+        for (var i = 0; i < records.length; i++) {
+            var added = records[i].addedNodes;
+            for (var j = 0; j < added.length; j++) {
+                var node = added[j];
+                if (node.nodeType === 1 && ((node.matches && node.matches(NOTICES))
+                    || (node.querySelector && node.querySelector(NOTICES)))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     function start() {
         prepare();
         if (!window.MutationObserver) {
             return;
         }
         var scheduled = false;
-        new window.MutationObserver(function () {
-            if (scheduled) {
+        new window.MutationObserver(function (records) {
+            if (scheduled || !brings(records)) {
                 return;
             }
             scheduled = true;

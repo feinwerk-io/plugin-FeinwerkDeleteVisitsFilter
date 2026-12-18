@@ -7,6 +7,7 @@
 
 import { AjaxHelper, Matomo, translate } from 'CoreHome';
 import { isTransportErrorMessage } from './lib/errors';
+import { jobsParams, storedSegmentsParams } from './lib/requests';
 import { StoredSegment } from './lib/segment';
 import { Job, Preview, ProcessResult } from './types';
 
@@ -67,9 +68,7 @@ export function getJobs(
   status: string,
   source: string,
 ): Promise<Job[]> {
-  return call<Job[]>('getJobs', {
-    offset, limit, status, source,
-  });
+  return call<Job[]>('getJobs', jobsParams(offset, limit, status, source));
 }
 
 export function cancelJob(idJob: number): Promise<Job> {
@@ -81,5 +80,9 @@ export function retryJob(idJob: number): Promise<Job> {
 }
 
 export function storedSegments(idSite: number): Promise<StoredSegment[]> {
-  return AjaxHelper.post<StoredSegment[]>({ method: 'SegmentEditor.getAll' }, { idSite }, OPTIONS);
+  return AjaxHelper.post<StoredSegment[]>(
+    { method: 'SegmentEditor.getAll' },
+    storedSegmentsParams(idSite),
+    OPTIONS,
+  );
 }

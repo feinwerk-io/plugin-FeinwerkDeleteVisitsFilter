@@ -20,10 +20,7 @@ use Piwik\SettingsPiwik;
 use Piwik\Translation\Translator;
 
 /**
- * Feinwerk kit: a small installer for the Feinwerk Marketplace Connector in every Feinwerk plugin (Peter, 2026-11-19:
- * "jedes plugin soll einen kleinen installer für den feinwerk connector mitbringen. unter admin gibt es, wenn der
- * connector noch nicht instslliert ist, ein menüpunkt, der einem die installation und sktivieren mot einem klick
- * ermöglicht"; own off switch: "ja, mit eigenem Schalter umsetzen"). Design: /root/fw-docs/connector-installer-design.md.
+ * Feinwerk kit: a small installer for the Feinwerk Marketplace Connector in every Feinwerk plugin.
  *
  * One Administration entry for super users while the connector is not active; one click installs it through Matomo's own
  * Marketplace installer (the path of the Install button of Matomo's Marketplace) and activates it, after Matomo's
@@ -41,8 +38,7 @@ final class ConnectorInstaller
     public const PHP_FLOOR = '8.1.0';
     /** where the super user lands after the click: the connector's Discover tab (Connect, "Show Feinwerk plugins") */
     public const CONNECTOR_URL = 'index.php?module=FeinwerkMarketplaceConnector&action=index';
-    /** this plugin's installer page, also the target of the connector tip where the page is offered (Peter, 2026-11-23,
-     * "Auf den Installer") */
+    /** this plugin's installer page, also the target of the connector tip where the page is offered */
     public const PAGE_URL = 'index.php?module=FeinwerkDeleteVisitsFilter&action=connectorInstaller';
     /** where the page sends a super user when it has nothing to offer (switched off) */
     public const ADMIN_HOME_URL = 'index.php?module=CoreAdminHome&action=home';
@@ -161,6 +157,20 @@ final class ConnectorInstaller
         }
     }
 
+    /**
+     * Drops the request's snapshot, so the next environment() reads the situation again: after an install attempt the
+     * page and the admin menu built later in the same request show its outcome (after a failed activation: Activate, not
+     * Install). Never throws.
+     */
+    public static function forgetEnvironment(): void
+    {
+        try {
+            Cache::getTransientCache()->delete(self::ENV_CACHE);
+        } catch (\Throwable $e) {
+            // no cache (a script or a test): environment() reads anew anyway
+        }
+    }
+
     /** @return array<string, bool> */
     private static function readEnvironment(): array
     {
@@ -185,8 +195,8 @@ final class ConnectorInstaller
             if ($env['active'] || !$env['enabled']) {
                 return $env;
             }
-            // the files decide (a link or a git checkout counts too); one directory scan per request
-            $env['present'] = $manager->isPluginInFilesystem(self::CONNECTOR);
+            // the files decide (a link or a git checkout counts too): the connector's own plugin.json, no directory scan
+            $env['present'] = is_file(PluginManager::getPluginDirectory(self::CONNECTOR) . '/plugin.json');
             $env['compatible'] = $env['present'] && self::requirementsMet();
             $env['wordpress'] = defined('ABSPATH') && function_exists('matomo_add_plugin');
             $env['phpOk'] = version_compare(PHP_VERSION, self::PHP_FLOOR, '>=');
@@ -251,7 +261,11 @@ final class ConnectorInstaller
         }
     }
 
-    /** Whether the connector's plugin.json requirements (Matomo, PHP) are met here; on any doubt yes. */
+    /**
+     * Whether the connector's plugin.json requirements (Matomo, PHP) are met here; on any doubt (an unreadable
+     * plugin.json) no: the page then offers the install, which replaces the files, never an activation that would
+     * fail on the same file.
+     */
     private static function requirementsMet(): bool
     {
         try {
@@ -260,7 +274,7 @@ final class ConnectorInstaller
 
             return (new Dependency())->getMissingDependencies($require) === [];
         } catch (\Throwable $e) {
-            return true;
+            return false;
         }
     }
 

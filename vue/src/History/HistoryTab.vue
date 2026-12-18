@@ -18,7 +18,7 @@
           :options="sourceOptions"
           @update:model-value="source = $event; reload(0)"
         />
-        <button type="button" class="btn-flat" @click="reload(offset)">
+        <button type="button" class="btn btn-outline" @click="reload(offset)">
           {{ translate('FeinwerkDeleteVisitsFilter_Refresh') }}
         </button>
       </div>
@@ -29,7 +29,7 @@
       </p>
       <p v-if="!loading && !error && jobs.length === 0 && filtered" class="fwdvf-history-nomatch">
         {{ translate('FeinwerkDeleteVisitsFilter_HistoryNoMatch') }}
-        <button type="button" class="btn-flat" @click="showAll()">
+        <button type="button" class="btn btn-outline" @click="showAll()">
           {{ translate('FeinwerkDeleteVisitsFilter_FilterShowAll') }}
         </button>
       </p>
@@ -168,13 +168,18 @@
       <div v-if="offset > 0 || hasMore" class="fwdvf-paging">
         <button
           type="button"
-          class="btn-flat"
+          class="btn btn-outline"
           :disabled="offset === 0"
           @click="reload(offset - limit)"
         >
           {{ translate('FeinwerkDeleteVisitsFilter_Previous') }}
         </button>
-        <button type="button" class="btn-flat" :disabled="!hasMore" @click="reload(offset + limit)">
+        <button
+          type="button"
+          class="btn btn-outline"
+          :disabled="!hasMore"
+          @click="reload(offset + limit)"
+        >
           {{ translate('FeinwerkDeleteVisitsFilter_Next') }}
         </button>
       </div>
@@ -184,7 +189,7 @@
       :options="{ focusSelector: '.modal.open .modal-footer a:last-child' }"
       @yes="retry()"
     >
-      <div class="ui-confirm">
+      <div class="ui-confirm fwdvf-dialog">
         <h2>
           {{ translate(
             'FeinwerkDeleteVisitsFilter_RetryJobConfirm',
@@ -192,6 +197,7 @@
             retryTarget ? formatCount(retryTarget.deleted_visits) : '',
           ) }}
         </h2>
+        <p>{{ translate('FeinwerkDeleteVisitsFilter_RetryStartedBefore') }}</p>
         <!-- The action first, Cancel last and focused (Matomo 5.1: the last footer link). -->
         <!-- role names the MatomoDialog button (yes/no), not an ARIA role. -->
         <!-- eslint-disable vuejs-accessibility/aria-role -->
@@ -289,6 +295,7 @@ export default defineComponent({
         { key: 'ui', value: sourceLabel('ui') },
         { key: 'console', value: sourceLabel('console') },
         { key: 'api', value: sourceLabel('api') },
+        { key: 'visitorlog', value: sourceLabel('visitorlog') },
       ];
     },
     filtered(): boolean {

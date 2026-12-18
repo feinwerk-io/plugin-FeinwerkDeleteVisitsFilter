@@ -5,6 +5,8 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
+import { parseUtc } from './datetime';
+
 export const ACTIVE_STATUSES = ['queued', 'running', 'held'];
 
 /** Same limits as the server (Input/BatchSize). */
@@ -21,10 +23,6 @@ export function normalizeRows(rows: unknown): Record<string, number> {
     return {};
   }
   return rows as Record<string, number>;
-}
-
-function parseUtc(datetime: string): number {
-  return Date.parse(`${datetime.replace(' ', 'T')}Z`);
 }
 
 /** Seconds between two "Y-m-d H:i:s" UTC timestamps (until now while the job runs). */

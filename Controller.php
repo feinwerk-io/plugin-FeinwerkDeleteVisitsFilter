@@ -11,6 +11,7 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter;
 
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
+use Piwik\Date;
 use Piwik\Nonce;
 use Piwik\Piwik;
 use Piwik\Plugin\Manager as PluginManager;
@@ -18,6 +19,7 @@ use Piwik\Plugins\FeinwerkDeleteVisitsFilter\ConnectorInstaller\ConnectorInstall
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Promo\PromoLine;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Promo\PromoPlacements;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Ui\AdminPageProps;
+use Piwik\Site;
 use Piwik\Url;
 use Piwik\View;
 
@@ -28,12 +30,40 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         Piwik::checkUserHasSuperUserAccess();
 
         $view = new View('@FeinwerkDeleteVisitsFilter/index');
-        $this->setGeneralVariablesView($view);
+        // An admin page that needs no website: Matomo's menu leads here from pages without idSite too, which
+        // setGeneralVariablesView() refuses. AdminPageProps then starts with the first website.
+        $this->setBasicVariablesView($view);
+        $view->language = ConnectorInstaller::pageLanguage();
         $idSite = Common::getRequestVar('idSite', 0, 'int');
         $view->props = StaticContainer::get(AdminPageProps::class)->build($idSite);
+        $this->setCalendarBounds($view, (int) $view->props['initialSiteId']);
         $view->promoLine = self::promoLine($idSite);
 
         return $view->render();
+    }
+
+    /**
+     * The custom date range's calendar offers the days from the website's creation to today in its timezone, as on
+     * Matomo's own pages (setGeneralVariablesView() sets them there). Without them the calendar has no limits; the
+     * server checks every range anyway.
+     */
+    private function setCalendarBounds(View $view, int $idSite): void
+    {
+        if ($idSite <= 0) {
+            return;
+        }
+        try {
+            $site = new Site($idSite);
+            $timezone = $site->getTimezone();
+            $today = Date::factory('now', $timezone);
+            $this->setMinDateView(Date::factory($site->getCreationDate()->getDatetime(), $timezone), $view);
+            $this->setMaxDateView($today, $view);
+            // Matomo prints the bounds only together with the shown range (piwik.startDateString, endDateString)
+            $view->startDate = $today->toString();
+            $view->endDate = $today->toString();
+        } catch (\Throwable $e) {
+            // no limits in the calendar; the page still works
+        }
     }
 
     /**
@@ -119,6 +149,9 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
         if ($result['ok']) {
             Url::redirectToUrl(ConnectorInstaller::CONNECTOR_URL);
         }
+
+        // the snapshot is from before the click: read the situation the attempt left (downloaded but not activated)
+        ConnectorInstaller::forgetEnvironment();
 
         return $this->renderConnectorInstaller(ConnectorInstaller::environment(), $result);
     }

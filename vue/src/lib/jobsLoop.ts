@@ -12,6 +12,14 @@ import { addSample, ProgressSample } from './progress';
 
 export const ERROR_RETRY_MS = 10000;
 
+/** The longest pause while errors repeat (an expired session, a server that is down). */
+export const ERROR_RETRY_MAX_MS = 60000;
+
+/** Pause after the n-th error in a row: 10 s, 20 s, 40 s, then every 60 s. */
+export function errorRetryDelayMs(errorsInARow: number): number {
+  return Math.min(ERROR_RETRY_MS * 2 ** Math.max(0, errorsInARow - 1), ERROR_RETRY_MAX_MS);
+}
+
 /**
  * A running job whose deleted visits have not changed for this long counts as stalled: a request
  * died while it held the runner lock (a lost database connection, a killed PHP process), and the
@@ -95,6 +103,8 @@ export class JobsLoop {
 
   private watched: number[] = [];
 
+  private errorsInARow = 0;
+
   private reported: number[] = [];
 
   private readonly deps: JobsLoopDeps;
@@ -165,17 +175,22 @@ export class JobsLoop {
     let delay: number;
     try {
       const result = await this.deps.processJobs();
+      this.errorsInARow = 0;
       this.state.error = null;
       this.state.busy = result.busy;
       await this.update(result.jobs);
       const working = result.jobs.some((job) => job.status === 'queued' || job.status === 'running');
-      if (!working && this.watched.length === 0) {
+      // A held job waits for a decision; only watched jobs not yet listed keep the loop going.
+      const held = this.state.active.filter((job) => job.status === 'held').map((job) => job.idjob);
+      const watching = this.watched.some((id) => held.indexOf(id) === -1);
+      if (!working && !watching) {
         return false;
       }
       delay = nextPollDelayMs(result.busy);
     } catch (e) {
+      this.errorsInARow += 1;
       this.state.error = this.deps.describeError(e);
-      delay = ERROR_RETRY_MS;
+      delay = errorRetryDelayMs(this.errorsInARow);
     }
     if (delay > 0) {
       await this.deps.wait(delay);

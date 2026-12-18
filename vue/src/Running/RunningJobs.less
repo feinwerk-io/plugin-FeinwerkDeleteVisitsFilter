@@ -5,16 +5,75 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
+@import "../Manage/theme.less";
+
 .fwdvf-running {
   .fwdvf-running-job {
     margin-bottom: 24px;
   }
 
-  .fwdvf-running-heading {
-    margin-top: 0;
+  // The heading with the status on the left, Stop on the right.
+  .fwdvf-running-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 8px;
   }
 
-  .fwdvf-cancel {
-    margin-top: 8px;
+  .fwdvf-running-heading {
+    margin: 0;
+  }
+
+  // The progress label beside the bar; on narrow screens below it.
+  .fwdvf-running-job .progressbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 8px 0;
+
+    .progress {
+      flex: 1 1 200px;
+      margin: 0;
+    }
+  }
+
+  // One line per finished deletion: its result, then Show in History and Hide.
+  .fwdvf-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .fwdvf-result-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fwdvf-result-dismiss {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 32px;
+    cursor: pointer;
+
+    &:hover {
+      background: @fwdvf-background-tiny;
+    }
+
+    &:focus-visible {
+      outline: 2px solid @fwdvf-focus-ring;
+      outline-offset: 2px;
+    }
   }
 }

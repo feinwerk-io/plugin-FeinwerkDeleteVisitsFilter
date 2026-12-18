@@ -18,8 +18,7 @@ final class SystemClock implements Clock
 
     public function sleep(int $seconds): void
     {
-        if ($seconds > 0) {
-            sleep($seconds);
-        }
+        // sleep() may be switched off on the host: then retries come without a pause
+        (new PhpRuntime())->sleep($seconds);
     }
 }

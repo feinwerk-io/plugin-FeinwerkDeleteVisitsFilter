@@ -31,8 +31,16 @@ class JobsCommand extends ConsoleCommand
     protected function doExecute(): int
     {
         $output = $this->getOutput();
-        $cancel = $this->getInput()->getOption('cancel');
-        if ($cancel !== null && $cancel !== '') {
+        $cancel = trim((string) $this->getInput()->getOption('cancel'));
+        $limit = trim((string) $this->getInput()->getOption('limit'));
+        foreach (['cancel' => $cancel, 'limit' => $limit] as $option => $value) {
+            if ($value !== '' && !preg_match('/^[1-9]\d{0,8}$/', $value)) {
+                $output->writeln(sprintf('<error>--%s expects a whole number, 1 or more (got "%s").</error>', $option, $value));
+
+                return self::FAILURE;
+            }
+        }
+        if ($cancel !== '') {
             try {
                 self::printJob($output, StaticContainer::get(JobControl::class)->cancel((int) $cancel));
             } catch (InvalidInputException $e) {
@@ -44,7 +52,7 @@ class JobsCommand extends ConsoleCommand
             return self::SUCCESS;
         }
 
-        $jobs = StaticContainer::get(JobRepository::class)->find(0, max(1, (int) $this->getInput()->getOption('limit')));
+        $jobs = StaticContainer::get(JobRepository::class)->find(0, $limit === '' ? 20 : (int) $limit);
         $this->renderTable(
             ['ID', 'Status', 'Source', 'Websites', 'Segment', 'Days', 'Deleted', 'Created (UTC)', 'Finished (UTC)'],
             array_map(fn(Job $job) => [

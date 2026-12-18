@@ -24,7 +24,7 @@ class JobStore implements JobRepository
 
     public function install(): void
     {
-        // UNIQUE (idrule, run_key) already prepares idempotent rule runs (Etappe 3); NULLs never collide.
+        // UNIQUE (idrule, run_key) prepares idempotent runs of deletion rules; NULLs never collide.
         DbHelper::createTable(self::TABLE, "
             idjob INT UNSIGNED NOT NULL AUTO_INCREMENT,
             status VARCHAR(20) NOT NULL,

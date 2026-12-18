@@ -3,11 +3,11 @@
   @link    https://matomo.org
   @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
 
-  Feinwerk feedback kit (house rule docs/feedback-bar.md, kit of Feinwerk Email Reports Pro): a
+  Feinwerk feedback kit, which every Feinwerk plugin ships: a
   question with thumbs up and down under the admin page, sent through the plugin's API method
   sendFeedback (the Matomo server talks to Feinwerk, never the browser), and a support link in a
   new tab. The admin page has no website context, so the request names no website.
-  One compact line (Peter, 2026-11-11; markup of Feinwerk Page Filter Report b628e33): after a vote
+  One compact line, the same markup in every Feinwerk plugin: after a vote
   the thanks takes the place of question and thumbs (is-voted, FeedbackBar.less).
 -->
 <template>

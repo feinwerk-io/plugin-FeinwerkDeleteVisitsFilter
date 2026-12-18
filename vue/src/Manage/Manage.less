@@ -90,6 +90,26 @@
       @fwdvf-status-warning-bg-dark, @fwdvf-status-warning-fg-dark);
   }
 
+  // A disabled secondary button keeps no bright frame (Matomo's outlined button would look half active). A grey frame
+  // instead of none: on Matomo 5 the label alone would read as text.
+  .btn.btn-outline[disabled] {
+    border-color: @fwdvf-border;
+  }
+
+  // Two corrections of Matomo's outlined button: frame and label in a readable brand colour
+  // (Matomo 6's teal on white is 2.5:1), and no fill after a mouse click (Matomo fills it on :focus, so it stayed filled
+  // beside the page's one filled button); it still fills on hover and on keyboard focus.
+  .btn.btn-outline:not([disabled]):not(:hover):not(:focus-visible) {
+    border-color: @fwdvf-text-brand;
+    background: none;
+    color: @fwdvf-text-brand !important;
+
+    .fwdvf-dark({
+      border-color: @fwdvf-text-brand-dark;
+      color: @fwdvf-text-brand-dark !important;
+    });
+  }
+
   .fwdvf-tabs {
     margin: 20px 0 0;
     border-bottom: 1px solid @fwdvf-border;
