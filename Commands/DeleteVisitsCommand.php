@@ -12,6 +12,7 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Commands;
 use Piwik\Container\StaticContainer;
 use Piwik\Piwik;
 use Piwik\Plugin\ConsoleCommand;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoEnvironment;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Input\BatchSize;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Input\InvalidInputException;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\DeletionPreview;
@@ -64,13 +65,27 @@ class DeleteVisitsCommand extends ConsoleCommand
             return self::FAILURE;
         }
 
-        $this->renderTable(['Website', 'Matching visits'], array_map(
-            fn(array $site) => [sprintf('%s (%d)', $site['name'], $site['idsite']), number_format($site['count'])],
+        $this->renderTable(['Website', 'Matching visits', 'All visits', 'Share'], array_map(
+            fn(array $site) => [
+                sprintf('%s (%d)', $site['name'], $site['idsite']),
+                number_format($site['count']),
+                number_format($site['visits_total']),
+                self::share($site['count'], $site['visits_total']),
+            ],
             $summary['sites']
         ));
         $output->writeln(sprintf('<info>Total: %s matching visits.</info>', number_format($summary['total'])));
         if ($summary['action_level']) {
             $output->writeln('<comment>The segment uses page or conversion conditions: the WHOLE matching visits will be deleted.</comment>');
+        }
+        if ($summary['ip_mask_bytes'] > 0) {
+            $output->writeln(sprintf(
+                '<comment>This Matomo cuts %d byte(s) off the IP addresses it stores: a stored address stands for many visitors, and a whole address usually matches nothing.</comment>',
+                $summary['ip_mask_bytes']
+            ));
+        }
+        if ($summary['raw_data_limit'] !== null) {
+            $output->writeln('<comment>' . self::rawDataNote($summary['raw_data_limit'], $args[2], $args[3]) . '</comment>');
         }
         if ($input->getOption('dry-run')) {
             return self::SUCCESS;
@@ -81,7 +96,7 @@ class DeleteVisitsCommand extends ConsoleCommand
             return self::SUCCESS;
         }
         $question = sprintf(
-            'Delete %s visits? This cannot be undone. Visits that start after your answer are kept. [y/N] ',
+            'Delete %s visits? This cannot be undone. Visits that started after this check are kept. [y/N] ',
             number_format($summary['total'])
         );
         if (!$input->getOption('yes') && !$input->isInteractive()) {
@@ -96,7 +111,7 @@ class DeleteVisitsCommand extends ConsoleCommand
         }
 
         $job = StaticContainer::get(JobFactory::class)->create(
-            ...[...$args, $batchSize, (int) (new SystemSettings())->defaultBatchSize->getValue(), Job::SOURCE_CONSOLE, null, $summary['total']]
+            ...[...$args, $batchSize, (int) (new SystemSettings())->defaultBatchSize->getValue(), Job::SOURCE_CONSOLE, null, $summary['total'], $summary['checked_at']]
         );
         $output->writeln(sprintf('<info>Job #%d created, deleting…</info>', $job->idJob));
         $output->writeln(sprintf(
@@ -118,7 +133,39 @@ class DeleteVisitsCommand extends ConsoleCommand
 
         $job = StaticContainer::get(JobRepository::class)->get($job->idJob);
         JobsCommand::printJob($output, $job);
+        $firstDay = StaticContainer::get(MatomoEnvironment::class)->rawDataFirstDay();
+        if ($job->deletedVisits > 0 && ($firstDay === null || $job->dateTo >= $firstDay)) {
+            $output->writeln(StaticContainer::get(MatomoEnvironment::class)->reportsByCronOnly()
+                ? 'The reports show the deletion after the next archiving run (core:archive).'
+                : 'The reports show the deletion when they are next opened.');
+            JobsCommand::printOpenInTime($output);
+        }
 
         return $job->status === Job::STATUS_DONE ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** @param array{days: int, first_day: string, month: string} $limit see DeletionPreview::build() */
+    private static function rawDataNote(array $limit, string $from, string $to): string
+    {
+        $note = sprintf('Matomo deletes raw data after %d days.', $limit['days']);
+        if ($to >= $limit['first_day']) {
+            $note .= sprintf(' The unique visitors of %s and of the week in which the raw data begins can come out much too low once you delete these visits; if you need these figures, export them first.', $limit['month']);
+        }
+        if ($from < $limit['first_day']) {
+            $note .= sprintf(' Reports of days before %s keep their numbers.', $limit['first_day']);
+        }
+
+        return $note;
+    }
+
+    /** Whole percent, never 0 for a match and never 100 while a visit does not match. */
+    private static function share(int $count, int $all): string
+    {
+        if ($count === 0 || $all === 0) {
+            return '0%';
+        }
+        $percent = (int) round(100 * $count / $all);
+
+        return $percent < 1 ? '< 1%' : ($count < $all ? min(99, $percent) : 100) . '%';
     }
 }

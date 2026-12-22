@@ -33,6 +33,15 @@ class VisitFinder implements VisitSource
         return (int) TransientDatabaseException::wrap(fn() => Db::fetchOne($query['sql'], $query['bind']));
     }
 
+    /** All visits of the days, whatever the segment: how much of a website a segment covers. Index only. */
+    public function countAll(int $idSite, DateWindow $window): int
+    {
+        [$where, $bind] = $this->where($idSite, $window, null, null, false);
+        $sql = 'SELECT COUNT(*) FROM ' . Common::prefixTable('log_visit') . ' AS log_visit WHERE ' . $where;
+
+        return (int) TransientDatabaseException::wrap(fn() => Db::fetchOne($sql, $bind));
+    }
+
     /**
      * One visit by its id (the primary key), for deleting it from the visitor log.
      *

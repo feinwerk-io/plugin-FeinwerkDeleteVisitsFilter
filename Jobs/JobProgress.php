@@ -13,6 +13,18 @@ use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\Cursor;
 
 final class JobProgress
 {
+    /**
+     * Only visits that started up to this time (UTC) are deleted: when the matches were checked. Null for deletions
+     * without a check before (then the time they were created, see Job::startLimit).
+     */
+    public ?string $startedUpTo = null;
+
+    /**
+     * Whether every report of the deleted visits' days is calculated again, also those with a segment. False for
+     * deletions created with a version that did not say so; some of these versions left reports with a segment as they were.
+     */
+    public bool $allReports = false;
+
     /** Index into Job::$idSites of the website being processed. */
     public int $siteIndex = 0;
 
@@ -124,6 +136,8 @@ final class JobProgress
     public function toArray(): array
     {
         return [
+            'started_up_to' => $this->startedUpTo,
+            'all_reports' => $this->allReports,
             'site_index' => $this->siteIndex,
             'batches' => $this->batches,
             'cursors' => (object) array_map(fn(Cursor $cursor) => $cursor->toArray(), $this->cursors),
@@ -136,6 +150,8 @@ final class JobProgress
     public static function fromArray(array $data): self
     {
         $progress = new self();
+        $progress->startedUpTo = isset($data['started_up_to']) ? (string) $data['started_up_to'] : null;
+        $progress->allReports = !empty($data['all_reports']);
         $progress->siteIndex = (int) ($data['site_index'] ?? 0);
         $progress->batches = (int) ($data['batches'] ?? 0);
         $progress->invalidatedDone = (int) ($data['invalidated_done'] ?? 0);

@@ -1,10 +1,13 @@
 <template>
   <div class="fwdvf-preview">
-    <h3>{{ translate('FeinwerkDeleteVisitsFilter_PreviewTotal', formatCount(preview.total)) }}</h3>
+    <h3>{{ matchesText(preview.total, preview.visits_total) }}</h3>
     <Alert v-if="preview.action_level" severity="info">
       {{ translate('FeinwerkDeleteVisitsFilter_ActionLevelHint') }}
     </Alert>
-    <table class="entityTable dataTable fwdvf-table">
+    <Alert v-if="warnings.length" severity="warning">
+      <p v-for="text in warnings" :key="text" class="fwdvf-warning">{{ text }}</p>
+    </Alert>
+    <table class="entityTable dataTable fwdvf-table fwdvf-matches">
       <thead>
         <tr>
           <th>{{ translate('FeinwerkDeleteVisitsFilter_PreviewWebsite') }}</th>
@@ -15,7 +18,7 @@
       <tbody>
         <tr v-for="site in preview.sites" :key="site.idsite">
           <td>{{ site.name }} <span class="fwdvf-muted">({{ site.idsite }})</span></td>
-          <td class="fwdvf-num">{{ formatCount(site.count) }}</td>
+          <td class="fwdvf-num">{{ shareText(site.count, site.visits_total) }}</td>
           <td>
             <a
               v-if="site.count > 0"
@@ -33,11 +36,13 @@
       <tfoot v-if="multipleSites">
         <tr class="fwdvf-total">
           <td>{{ translate('FeinwerkDeleteVisitsFilter_PreviewSum') }}</td>
-          <td class="fwdvf-num">{{ formatCount(preview.total) }}</td>
+          <td class="fwdvf-num">{{ shareText(preview.total, preview.visits_total) }}</td>
           <td />
         </tr>
       </tfoot>
     </table>
+    <p v-if="maskedIpText" class="fwdvf-hint">{{ maskedIpText }}</p>
+    <p v-if="reportsNote" class="fwdvf-hint">{{ reportsNote }}</p>
     <template v-if="preview.sample.length">
       <h4>{{ translate('FeinwerkDeleteVisitsFilter_SampleTitle') }}</h4>
       <div class="fwdvf-table-scroll">
@@ -90,8 +95,12 @@
  */
 
 import { defineComponent, PropType } from 'vue';
-import { Alert, Matomo } from 'CoreHome';
-import { formatCount } from '../labels';
+import { Alert, Matomo, translate } from 'CoreHome';
+import {
+  formatCount, matchesText, shareText, wideText,
+} from '../labels';
+import { rawDataEffects } from '../lib/rawData';
+import { maskedAddress } from '../lib/share';
 import { visitorLogUrl } from '../lib/visitorLog';
 import { Preview, SampleVisit } from '../types';
 
@@ -101,6 +110,7 @@ export default defineComponent({
     dateFrom: { type: String, required: true },
     dateTo: { type: String, required: true },
     segment: { type: String, required: true },
+    reportsByCronOnly: { type: Boolean, required: true },
   },
   components: { Alert },
   computed: {
@@ -110,9 +120,49 @@ export default defineComponent({
     multipleSites(): boolean {
       return this.preview.sites.length > 1;
     },
+    /** What to know before deleting, in one box. */
+    warnings(): string[] {
+      return [wideText(this.preview.sites), this.rawDataText].filter((text) => text !== '');
+    },
+    rawDataText(): string {
+      const limit = this.preview.raw_data_limit;
+      const { month, earlier } = rawDataEffects(limit, this.dateFrom, this.dateTo);
+      if (!limit || (!month && !earlier)) {
+        return '';
+      }
+      return [
+        translate('FeinwerkDeleteVisitsFilter_RawDataDeleted', formatCount(limit.days)),
+        month ? translate('FeinwerkDeleteVisitsFilter_RawDataMonth', limit.month) : '',
+        earlier ? translate('FeinwerkDeleteVisitsFilter_RawDataEarlier', limit.first_day) : '',
+      ].filter((text) => text !== '').join(' ');
+    },
+    /** Not for days whose reports keep their numbers anyway. */
+    reportsNote(): string {
+      const limit = this.preview.raw_data_limit;
+      if (this.preview.total === 0 || (limit && this.dateTo < limit.first_day)) {
+        return '';
+      }
+      return this.reportsByCronOnly
+        ? translate('FeinwerkDeleteVisitsFilter_PreviewReportsAfterArchiving')
+        : translate('FeinwerkDeleteVisitsFilter_PreviewReportsWhenOpened');
+    },
+    maskedIpText(): string {
+      if (!this.preview.ip_mask_bytes) {
+        return '';
+      }
+      if (this.preview.ip_mask_bytes > 3) {
+        return translate('FeinwerkDeleteVisitsFilter_MaskedIpsAll');
+      }
+      const { example, addresses } = maskedAddress(this.preview.ip_mask_bytes);
+      return this.preview.total > 0
+        ? translate('FeinwerkDeleteVisitsFilter_MaskedIps', example, formatCount(addresses))
+        : translate('FeinwerkDeleteVisitsFilter_MaskedIpsNoMatch', example);
+    },
   },
   methods: {
     formatCount,
+    matchesText,
+    shareText,
     logUrl(idSite: number): string {
       return visitorLogUrl(idSite, this.dateFrom, this.dateTo, this.segment);
     },

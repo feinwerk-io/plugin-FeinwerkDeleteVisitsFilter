@@ -28,7 +28,7 @@ final class DateWindow
 
     /**
      * The same days, limited to visits that started up to $utcDatetime: a deletion takes only the visits that existed
-     * when it was confirmed, not those that start while it runs.
+     * when its matches were checked, not those that started since.
      */
     public function startedUpTo(string $utcDatetime): self
     {

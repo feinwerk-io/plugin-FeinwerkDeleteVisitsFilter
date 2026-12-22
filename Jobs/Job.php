@@ -79,8 +79,32 @@ final class Job
         $job->batchSize = $batchSize;
         $job->createdBy = $createdBy;
         $job->createdAt = $createdAt;
+        $job->progress->allReports = true;
 
         return $job;
+    }
+
+    /** Only visits that started up to this time (UTC) are deleted; later ones are kept. */
+    public function startLimit(): string
+    {
+        return $this->progress->startedUpTo ?? $this->createdAt;
+    }
+
+    /**
+     * Whether visits were deleted. A batch that is still pending counts too: its visits may be gone although the process
+     * ended before it could save that.
+     */
+    public function hasDeletedVisits(): bool
+    {
+        return $this->deletedVisits > 0 || $this->progress->pendingBatch() !== null;
+    }
+
+    /** Whether reports may still show the visits this finished deletion removed (see ReportRecalculation). */
+    public function mayNeedRecalculation(): bool
+    {
+        return !in_array($this->status, self::ACTIVE_STATUSES, true)
+            && $this->hasDeletedVisits()
+            && (!$this->progress->allReports || $this->progress->pendingBatch() !== null);
     }
 
     /**
@@ -184,6 +208,8 @@ final class Job
             'error' => $this->error,
             'created_by' => $this->createdBy,
             'created_at' => $this->createdAt,
+            'started_up_to' => $this->startLimit(),
+            'may_need_recalculation' => $this->mayNeedRecalculation(),
             'started_at' => $this->startedAt,
             'finished_at' => $this->finishedAt,
             'heartbeat_at' => $this->heartbeatAt,

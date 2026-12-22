@@ -5,13 +5,18 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
-import { NumberFormatter, translate } from 'CoreHome';
+import { translate } from 'CoreHome';
 import {
   RANGE_FROM_MARK, RANGE_TO_MARK, RangePart, rangeParts,
 } from './lib/dateRange';
 import { formatLocalDateTime, parseUtc } from './lib/datetime';
+import { monthRuns } from './lib/months';
+import { displayRate } from './lib/progress';
+import { coversAll, shareOf, wideSites } from './lib/share';
 import { SiteNames, summarizeSites } from './lib/sites';
-import { JobMessage, JobSource, JobStatus } from './types';
+import {
+  JobMessage, JobSource, JobStatus, PreviewSite,
+} from './types';
 
 const STATUS_KEYS: Record<JobStatus, string> = {
   queued: 'FeinwerkDeleteVisitsFilter_StatusQueued',
@@ -38,12 +43,61 @@ export function sourceLabel(source: JobSource): string {
   return SOURCE_KEYS[source] ? translate(SOURCE_KEYS[source]) : source;
 }
 
+interface NumberFormatter {
+  formatNumber(value: number, maximumFractionDigits?: number): string;
+  formatPercent(value: number, maximumFractionDigits?: number): string;
+}
+
+/** Matomo's formatter, taken from window: CoreHome exports it only since Matomo 5.2. */
+function numberFormatter(): NumberFormatter {
+  return (window as unknown as { NumberFormatter: NumberFormatter }).NumberFormatter;
+}
+
 export function formatCount(value: number): string {
-  return NumberFormatter.formatNumber(value, 0);
+  return numberFormatter().formatNumber(value, 0);
+}
+
+export function formatPercent(percent: number): string {
+  return numberFormatter().formatPercent(percent, 0);
+}
+
+function sharePercent(count: number, all: number): string {
+  const { percent, below } = shareOf(count, all);
+  const text = formatPercent(percent);
+  return below ? `< ${text}` : text;
+}
+
+/** "400 of 12,300 (3%)" */
+export function shareText(count: number, all: number): string {
+  return translate(
+    'FeinwerkDeleteVisitsFilter_ShareOf',
+    formatCount(count),
+    formatCount(all),
+    sharePercent(count, all),
+  );
+}
+
+/** "400 matching visits (3% of all visits)" */
+export function matchesText(count: number, all: number): string {
+  return count > 0
+    ? translate(
+      'FeinwerkDeleteVisitsFilter_PreviewTotalShare',
+      formatCount(count),
+      sharePercent(count, all),
+    )
+    : translate('FeinwerkDeleteVisitsFilter_PreviewTotal', formatCount(count));
+}
+
+/** When the reports show a deletion: at the next opening, or after the next archiving run. */
+export function reportsText(byCronOnly: boolean): string {
+  return byCronOnly
+    ? translate('FeinwerkDeleteVisitsFilter_ReportsAfterArchiving')
+    : translate('FeinwerkDeleteVisitsFilter_ReportsWhenOpened');
 }
 
 export function formatRate(perSecond: number): string {
-  return NumberFormatter.formatNumber(perSecond, perSecond < 10 ? 1 : 0);
+  // rounded here: the formatter of Matomo 5.1 does not round
+  return numberFormatter().formatNumber(displayRate(perSecond), 1);
 }
 
 export function sitesText(ids: number[], names: SiteNames, allIds: number[]): string {
@@ -57,8 +111,29 @@ export function sitesText(ids: number[], names: SiteNames, allIds: number[]): st
     : text;
 }
 
+/** The note that a segment may be too wide, with the websites it covers to at least a half. */
+export function wideText(sites: PreviewSite[]): string {
+  const wide = wideSites(sites);
+  if (!wide.length) {
+    return '';
+  }
+  const names: SiteNames = {};
+  wide.forEach((site) => {
+    names[site.idsite] = site.name;
+  });
+  const text = sitesText(wide.map((site) => site.idsite), names, []);
+  return coversAll(wide)
+    ? translate('FeinwerkDeleteVisitsFilter_WideSegmentAll', text)
+    : translate('FeinwerkDeleteVisitsFilter_WideSegment', text);
+}
+
 export function dateRangeText(from: string, to: string): string {
   return from === to ? from : translate('FeinwerkDeleteVisitsFilter_DateRangeValue', from, to);
+}
+
+/** Months as a list, consecutive ones as the first and the last one. */
+export function monthsText(months: string[]): string {
+  return monthRuns(months).map(([from, to]) => dateRangeText(from, to)).join(', ');
 }
 
 /** The date range in pieces, each date on one line (tables). */

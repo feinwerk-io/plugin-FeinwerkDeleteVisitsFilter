@@ -11,7 +11,9 @@ use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Clock;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\ArchiveInvalidation;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\DatabaseConnection;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoDatabaseConnection;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\DayReports;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoArchiveInvalidation;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoDayReports;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoSegmentChecker;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoSiteDirectory;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\SegmentChecker;
@@ -36,6 +38,7 @@ return [
     VisitSource::class => \Piwik\DI::get(VisitFinder::class),
     VisitPurger::class => \Piwik\DI::get(VisitDeleter::class),
     ArchiveInvalidation::class => \Piwik\DI::autowire(MatomoArchiveInvalidation::class),
+    DayReports::class => \Piwik\DI::autowire(MatomoDayReports::class),
     RunnerLock::class => \Piwik\DI::autowire(MatomoRunnerLock::class),
     EventDispatcher::class => \Piwik\DI::autowire(MatomoEventDispatcher::class),
     DatabaseConnection::class => \Piwik\DI::autowire(MatomoDatabaseConnection::class),

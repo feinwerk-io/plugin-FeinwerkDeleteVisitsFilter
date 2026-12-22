@@ -10,6 +10,9 @@
     <RunningJobs
       :site-names="siteNames"
       :background-budget="backgroundBudget"
+      :reports-by-cron-only="reportsByCronOnly"
+      :open-reports="openReports"
+      :raw-data-first-day="rawDataFirstDay"
       @show-history="setTab('history')"
     />
     <div class="fwdvf-tabs" role="tablist">
@@ -40,6 +43,7 @@
       :site-names="siteNames"
       :confirm-threshold="confirmThreshold"
       :default-batch-size="defaultBatchSize"
+      :reports-by-cron-only="reportsByCronOnly"
       :template="template"
     />
     <HistoryTab
@@ -48,6 +52,8 @@
       role="tabpanel"
       aria-labelledby="fwdvf-tab-history"
       :site-names="siteNames"
+      :reports-by-cron-only="reportsByCronOnly"
+      :open-reports="openReports"
       @use-template="useTemplate($event)"
     />
     <FeedbackBar
@@ -75,7 +81,7 @@ import HistoryTab from '../History/HistoryTab.vue';
 import RunningJobs from '../Running/RunningJobs.vue';
 import JobsStore from '../stores/Jobs.store';
 import { SiteNames } from '../lib/sites';
-import { Job, JobTemplate } from '../types';
+import { Job, JobTemplate, OpenReports } from '../types';
 
 type TabId = 'delete' | 'history';
 
@@ -91,6 +97,9 @@ export default defineComponent({
     confirmThreshold: { type: Number, required: true },
     backgroundBudget: { type: Number, required: true },
     defaultBatchSize: { type: Number, required: true },
+    reportsByCronOnly: { type: Boolean, required: true },
+    openReports: { type: Object as PropType<OpenReports | null>, default: null },
+    rawDataFirstDay: { type: String as PropType<string | null>, default: null },
     feedback: {
       type: Object as PropType<FeedbackSettings>,
       default: () => ({ enabled: false, supportUrl: '', version: '' }),

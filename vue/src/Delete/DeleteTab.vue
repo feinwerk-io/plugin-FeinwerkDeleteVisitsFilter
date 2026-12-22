@@ -14,25 +14,29 @@
           :inline-help="batchSizeHelp"
         />
       </details>
-      <p v-if="attempted && inputError" class="fwdvf-error">{{ inputError }}</p>
-      <Alert v-if="error" severity="danger">{{ error }}</Alert>
       <template v-if="currentPreview">
         <PreviewResult
           :preview="currentPreview"
           :date-from="dates.from"
           :date-to="dates.to"
           :segment="segment.trim()"
+          :reports-by-cron-only="reportsByCronOnly"
         />
         <Alert v-if="currentPreview.total === 0" severity="info">
           {{ translate('FeinwerkDeleteVisitsFilter_NoVisitsFound') }}
         </Alert>
       </template>
       <!-- The action of the moment stays at the bottom of the screen while the form is in -->
-      <!-- view, with what it acts on. One filled button: once matches are shown, the delete -->
+      <!-- view, with what it acts on, or with what went wrong: a message above it would be out -->
+      <!-- of view. One filled button: once matches are shown, the delete -->
       <!-- button is the primary one and checking again becomes an outlined one (any change -->
       <!-- of the input removes the matches). -->
       <div class="fwdvf-actionbar">
-        <p class="fwdvf-actionbar-summary" :title="actionSummary">{{ actionSummary }}</p>
+        <!-- no p: Matomo gives every p of a card its own text colour -->
+        <div v-if="problem" class="fwdvf-error fwdvf-actionbar-problem" role="alert">
+          {{ problem }}
+        </div>
+        <p v-else class="fwdvf-actionbar-summary" :title="actionSummary">{{ actionSummary }}</p>
         <div class="fwdvf-actionbar-buttons">
           <div v-if="hasMatches" class="fwdvf-check">
             <button
@@ -73,6 +77,8 @@
     <ConfirmDeleteDialog
       v-model="confirmOpen"
       :total="currentPreview ? currentPreview.total : 0"
+      :visits-total="currentPreview ? currentPreview.visits_total : 0"
+      :wide-text="currentPreview ? wideText(currentPreview.sites) : ''"
       :threshold="confirmThreshold"
       :sites-text="selectedSitesText"
       :date-range-text="dateRangeText(dates.from, dates.to)"
@@ -98,10 +104,12 @@ import { Field, SaveButton } from 'CorePluginsAdmin';
 import {
   createJob, errorMessage, getJob, previewDeletion,
 } from '../api';
-import { dateRangeText, formatCount, sitesText } from '../labels';
+import {
+  dateRangeText, formatCount, matchesText, sitesText, wideText,
+} from '../labels';
 import { DateSelection, rangeForPreset, rangeProblem } from '../lib/dateRange';
 import { isValidBatchSize } from '../lib/jobs';
-import { scrollToRunning } from '../lib/scroll';
+import { scrollToMatches, scrollToRunning } from '../lib/scroll';
 import { isPreviewFresh, previewInputKey } from '../lib/previewGate';
 import { hasEmptyCondition, isSegmentTooLong, SEGMENT_MAX_LENGTH } from '../lib/segment';
 import {
@@ -136,6 +144,7 @@ export default defineComponent({
     siteNames: { type: Object as PropType<SiteNames>, required: true },
     confirmThreshold: { type: Number, required: true },
     defaultBatchSize: { type: Number, required: true },
+    reportsByCronOnly: { type: Boolean, required: true },
     template: { type: Object as PropType<JobTemplate | null>, default: null },
   },
   components: {
@@ -199,10 +208,7 @@ export default defineComponent({
      */
     actionSummary(): string {
       if (this.currentPreview && this.currentPreview.total > 0) {
-        return translate(
-          'FeinwerkDeleteVisitsFilter_PreviewTotal',
-          formatCount(this.currentPreview.total),
-        );
+        return matchesText(this.currentPreview.total, this.currentPreview.visits_total);
       }
       return [this.selectedSitesText, dateRangeText(this.dates.from, this.dates.to)]
         .filter((part) => part !== '')
@@ -214,6 +220,10 @@ export default defineComponent({
           'FeinwerkDeleteVisitsFilter_BatchSizeDefault',
           formatCount(this.defaultBatchSize),
         )}`;
+    },
+    /** Why the last click did nothing: incomplete input, or a request that failed. */
+    problem(): string | null {
+      return this.attempted && this.inputError ? this.inputError : this.error;
     },
     inputError(): string | null {
       if (!this.selectedIds.length) {
@@ -251,6 +261,7 @@ export default defineComponent({
   methods: {
     formatCount,
     dateRangeText,
+    wideText,
     applyTemplate(template: JobTemplate): void {
       this.sites = choiceFromIds(template.idSites, this.allIds);
       this.dates = { preset: 'custom', from: template.dateFrom, to: template.dateTo };
@@ -275,6 +286,7 @@ export default defineComponent({
           this.dates.to,
         );
         this.previewKey = key;
+        nextTick(() => scrollToMatches());
       } catch (e) {
         // A failure for inputs that were changed in the meantime is stale.
         if (key === this.inputKey) {
@@ -302,6 +314,7 @@ export default defineComponent({
           this.dates.from,
           this.dates.to,
           this.batchSize.trim(),
+          this.currentPreview.checked_at,
         );
         JobsStore.watch(idjob);
         JobsStore.run();
