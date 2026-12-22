@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.3.0
+
+- **Corrected reports for earlier deletions, one click per deletion:** if you deleted visits with a version before 5.2.1 and reports with a segment still show them, open the History, then the details of that deletion, and choose "Recalculate reports". Matomo calculates the days of that deletion again, as far as it still has the raw data of their week and month. Also on the console (`./console feinwerkdeletevisitsfilter:jobs --recalculate=12`) and in the API (`recalculateReports`).
+- The matches show their share of all visits, for example "400 of 12,300 (3%)", per website, in total and in the confirmation. When a segment matches at least half of a website's visits in the period, the page and the confirmation say so.
+- A segment with an IP address: when Matomo shortens the addresses it stores, the page says how many addresses a stored one stands for, and that a whole address or a narrow range usually matches nothing.
+- The page says when the reports show a deletion: when they are next opened, or after the next archiving run, depending on your Matomo. Where Matomo deletes old raw data, it also says which changed reports you have to open before that, so that they do not end up empty.
+- After "Check matches" the page scrolls to the matches, so the notes above them are read before the delete button is used.
+- When Matomo deletes old raw data and the date range reaches that limit, the page says before you delete which reports keep their numbers, and for which week and month the unique visitors can come out too low.
+- A deletion takes only visits that had started when you checked the matches; before, visits that started until you confirmed were included. API: `previewDeletion` returns the time as `checked_at`, `createJob` takes it as `startedUpTo`.
+- When "Check matches" or the start of a deletion does not work, the message stands beside the button; before, it could be out of view.
+- While you scroll through the matches, the tables no longer cover the buttons at the bottom of the screen.
+- After you stop a deletion, its result line says how many visits had already been deleted.
+- After a deletion the tip line below the admin page names Feinwerk Tracking Spam Score, which can keep bots out before they are counted, as long as it is not installed.
+- Fixed: on Matomo 5.1 to 5.8 visits could not be deleted on the admin page. On 5.1 the form did not appear, up to 5.8 "Check matches" always answered that the segment was missing. The console and the API were not affected.
+
 ## 5.2.1
 
 - After a deletion, reports with a segment lose the deleted visits too, on every Matomo. Before, they could keep showing them for good where reports are calculated when somebody opens them (Matomo's default setting), also with an archiving cron. The same holds for days on which a deletion leaves no visit at all, where only a cron job archives. To correct a segment's reports after a deletion made with an earlier version, name the website, the days and the segment: `./console core:invalidate-report-data --sites=1 --dates=2026-11-01,2026-11-30 --segment="deviceType==smartphone"`.

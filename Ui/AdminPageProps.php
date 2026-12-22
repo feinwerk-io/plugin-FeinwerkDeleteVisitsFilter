@@ -12,6 +12,7 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Ui;
 use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Plugin\Manager as PluginManager;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoEnvironment;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Feedback\PluginFeedback;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\Job;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobRepository;
@@ -27,12 +28,12 @@ class AdminPageProps
     /** From this many matching visits the confirmation asks to type the number. */
     public const CONFIRM_THRESHOLD = 10000;
 
-    public function __construct(private JobRepository $jobs)
+    public function __construct(private JobRepository $jobs, private MatomoEnvironment $matomo)
     {
     }
 
     /**
-     * @return array{initialSiteId: int, siteNames: object, activeJobs: list<array>, confirmThreshold: int, backgroundBudget: int, defaultBatchSize: int, feedback: array{enabled: bool, supportUrl: string, version: string}}
+     * @return array{initialSiteId: int, siteNames: object, activeJobs: list<array>, confirmThreshold: int, backgroundBudget: int, defaultBatchSize: int, reportsByCronOnly: bool, openReports: array{days: int, cron: bool}|null, rawDataFirstDay: string|null, feedback: array{enabled: bool, supportUrl: string, version: string}}
      */
     public function build(int $requestedIdSite): array
     {
@@ -53,6 +54,10 @@ class AdminPageProps
             'confirmThreshold' => self::CONFIRM_THRESHOLD,
             'backgroundBudget' => (int) $settings->backgroundTimeBudget->getValue(),
             'defaultBatchSize' => (int) $settings->defaultBatchSize->getValue(),
+            // when the page can say that the reports are right again
+            'reportsByCronOnly' => $this->matomo->reportsByCronOnly(),
+            'openReports' => $this->matomo->openReports(),
+            'rawDataFirstDay' => $this->matomo->rawDataFirstDay(),
             'feedback' => self::feedback(),
         ];
     }

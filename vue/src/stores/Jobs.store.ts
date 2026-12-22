@@ -10,7 +10,7 @@ import {
   cancelJob, errorMessage, getJob, processJobs,
 } from '../api';
 import { JobsLoop } from '../lib/jobsLoop';
-import { withoutResult, withResult } from '../lib/results';
+import { withNewerResult, withoutResult, withResult } from '../lib/results';
 import { Job } from '../types';
 
 export interface JobResultsState {
@@ -26,6 +26,9 @@ export const JobResults = {
   add(job: Job): void {
     this.state.list = withResult(this.state.list, job);
   },
+  renew(job: Job): void {
+    this.state.list = withNewerResult(this.state.list, job);
+  },
   dismiss(idJob: number): void {
     this.state.list = withoutResult(this.state.list, idJob);
   },
@@ -36,6 +39,7 @@ export default new JobsLoop({
   getJob,
   cancelJob,
   finished: (job) => JobResults.add(job),
+  recounted: (job) => JobResults.renew(job),
   describeError: errorMessage,
   wait: (ms) => new Promise((resolve) => {
     setTimeout(resolve, ms);

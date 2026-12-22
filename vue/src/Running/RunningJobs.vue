@@ -5,7 +5,10 @@
     <div class="fwdvf-results" aria-live="polite">
       <Alert v-for="job in results" :key="job.idjob" :severity="resultSeverity(job)">
         <div class="fwdvf-result">
-          <span class="fwdvf-result-text">{{ resultText(job) }}</span>
+          <span class="fwdvf-result-text">
+            {{ resultText(job) }}
+            <OpenInTime v-if="changesReports(job) && openReports" :open-reports="openReports" />
+          </span>
           <span class="fwdvf-result-actions">
             <button
               type="button"
@@ -110,17 +113,19 @@ import {
 } from 'CoreHome';
 import { errorMessage } from '../api';
 import {
-  dateRangeText, formatCount, formatRate, sitesText, statusLabel,
+  dateRangeText, formatCount, formatRate, reportsText, sitesText, statusLabel,
 } from '../labels';
 import { formatLocalDateTime } from '../lib/datetime';
 import { JobsLoopState, stalledSince } from '../lib/jobsLoop';
 import {
   etaSeconds, formatDuration, percent, rate,
 } from '../lib/progress';
+import { reachesRawData } from '../lib/rawData';
 import { resultSeverity } from '../lib/results';
 import { allSiteIds, SiteNames } from '../lib/sites';
+import OpenInTime from '../Manage/OpenInTime.vue';
 import JobsStore, { JobResults } from '../stores/Jobs.store';
-import { Job } from '../types';
+import { Job, OpenReports } from '../types';
 
 export interface RunningJobsData {
   confirmOpen: boolean;
@@ -132,10 +137,13 @@ export default defineComponent({
   props: {
     siteNames: { type: Object as PropType<SiteNames>, required: true },
     backgroundBudget: { type: Number, required: true },
+    reportsByCronOnly: { type: Boolean, required: true },
+    openReports: { type: Object as PropType<OpenReports | null>, default: null },
+    rawDataFirstDay: { type: String as PropType<string | null>, default: null },
   },
   emits: ['show-history'],
   components: {
-    Alert, ContentBlock, MatomoDialog, Progressbar,
+    Alert, ContentBlock, MatomoDialog, OpenInTime, Progressbar,
   },
   data(): RunningJobsData {
     return { confirmOpen: false, cancelTarget: null, cancelling: [] };
@@ -177,7 +185,19 @@ export default defineComponent({
     sitesText,
     dateRangeText,
     resultSeverity,
+    changesReports(job: Job): boolean {
+      return job.deleted_visits > 0
+        && job.status !== 'failed'
+        && reachesRawData(this.rawDataFirstDay, job.date_to);
+    },
+    /** The result, and when the reports show it once visits were deleted. */
     resultText(job: Job): string {
+      const result = this.outcomeText(job);
+      return this.changesReports(job)
+        ? `${result} ${reportsText(this.reportsByCronOnly)}`
+        : result;
+    },
+    outcomeText(job: Job): string {
       if (job.status === 'done') {
         return translate(
           'FeinwerkDeleteVisitsFilter_JobFinished',
@@ -188,7 +208,13 @@ export default defineComponent({
       if (job.status === 'failed') {
         return translate('FeinwerkDeleteVisitsFilter_ErrorJobFailed', job.idjob, job.error || '');
       }
-      return translate('FeinwerkDeleteVisitsFilter_ErrorJobCancelled', job.idjob);
+      return job.deleted_visits > 0
+        ? translate(
+          'FeinwerkDeleteVisitsFilter_JobCancelled',
+          job.idjob,
+          formatCount(job.deleted_visits),
+        )
+        : translate('FeinwerkDeleteVisitsFilter_ErrorJobCancelled', job.idjob);
     },
     /** Hides a result line; the focus moves to the next line's button, else to the current tab. */
     dismiss(idJob: number): void {

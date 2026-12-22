@@ -17,6 +17,11 @@ export function withResult(list: Job[], job: Job, max: number = MAX_RESULTS): Jo
   return [job].concat(list.filter((known) => known.idjob !== job.idjob)).slice(0, max);
 }
 
+/** The list with a newer state of this job in its line; a line that was hidden stays hidden. */
+export function withNewerResult(list: Job[], job: Job): Job[] {
+  return list.map((known) => (known.idjob === job.idjob ? job : known));
+}
+
 export function withoutResult(list: Job[], idJob: number): Job[] {
   return list.filter((known) => known.idjob !== idJob);
 }

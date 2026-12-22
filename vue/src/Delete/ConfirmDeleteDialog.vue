@@ -8,7 +8,9 @@
     <div class="ui-confirm fwdvf-dialog fwdvf-confirm">
       <h2>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmTitle') }}</h2>
       <ul>
-        <li>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', formattedTotal) }}</li>
+        <li class="fwdvf-confirm-visits">
+          {{ translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', shareText(total, visitsTotal)) }}
+        </li>
         <li>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmWebsites', sitesText) }}</li>
         <li>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmDateRange', dateRangeText) }}</li>
         <li>
@@ -16,6 +18,7 @@
           <code class="fwdvf-code fwdvf-confirm-segment">{{ segment }}</code>
         </li>
       </ul>
+      <Alert v-if="wideText" severity="warning">{{ wideText }}</Alert>
       <p>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmIrreversible') }}</p>
       <p>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmStartedBefore') }}</p>
       <div v-if="needsTyping" class="fwdvf-confirm-typing">
@@ -58,8 +61,8 @@
  */
 
 import { defineComponent } from 'vue';
-import { MatomoDialog } from 'CoreHome';
-import { formatCount } from '../labels';
+import { Alert, MatomoDialog } from 'CoreHome';
+import { formatCount, shareText } from '../labels';
 import { requiresTypedConfirmation, typedCountMatches } from '../lib/confirm';
 
 export interface ConfirmData {
@@ -71,13 +74,15 @@ export default defineComponent({
   props: {
     modelValue: { type: Boolean, required: true },
     total: { type: Number, required: true },
+    visitsTotal: { type: Number, required: true },
+    wideText: { type: String, required: true },
     threshold: { type: Number, required: true },
     sitesText: { type: String, required: true },
     dateRangeText: { type: String, required: true },
     segment: { type: String, required: true },
   },
   emits: ['update:modelValue', 'confirm'],
-  components: { MatomoDialog },
+  components: { Alert, MatomoDialog },
   data(): ConfirmData {
     return { typed: '', mismatch: false };
   },
@@ -107,6 +112,7 @@ export default defineComponent({
     },
   },
   methods: {
+    shareText,
     // role="validation" does not close the dialog by itself:
     // it stays open until the number matches.
     confirm(): void {

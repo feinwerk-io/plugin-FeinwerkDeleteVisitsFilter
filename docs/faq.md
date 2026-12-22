@@ -10,7 +10,11 @@ It uses the same deletion routine, but selects visits by segment, date range and
 
 __Are my reports corrected?__
 
-Yes. The affected days are marked for processing again, including roll-up websites; the next archiving run rebuilds the reports.
+Yes. The affected days are marked for processing again, including roll-up websites. The reports are right when they are next opened or, where only a cron job calculates reports, after its next run; the page tells you which applies. If Matomo deletes old raw data and calculates reports when they are opened, open the changed reports while their raw data is still there: a report that is calculated later is empty or incomplete. `./console core:archive` does that for all reports except those with segments that are processed in real time. The unique visitors of the week and the month whose raw data is partly deleted can come out too low after a deletion; if your Matomo also calculates yearly unique visitors (off by default), the same holds for that year.
+
+__Why does my IP address match nothing?__
+
+Matomo shortens the IP addresses it stores, by two bytes in its default setting: 198.51.100.7 becomes 198.51.0.0. Then a whole address or a narrow range usually matches nothing, and a shortened address stands for up to 65,536 addresses, so a segment on it can match other visitors too. After "Check matches" the page tells you when this applies.
 
 __What happens if I close the page?__
 

@@ -58,9 +58,11 @@ final class JobFactory
     /**
      * @param int|null $estimatedVisits a count just taken (the preview before the job): the runner then does not
      *                                  count the whole range again when it starts
+     * @param string|null $startedUpTo  UTC time of the check the user confirmed: visits that started later are kept;
+     *                                  null: the time of creation
      * @throws InvalidInputException
      */
-    public function create($idSites, $segment, $dateFrom, $dateTo, $batchSize, int $defaultBatchSize, string $source, ?string $createdBy, ?int $estimatedVisits = null): Job
+    public function create($idSites, $segment, $dateFrom, $dateTo, $batchSize, int $defaultBatchSize, string $source, ?string $createdBy, ?int $estimatedVisits = null, ?string $startedUpTo = null): Job
     {
         $input = $this->validate($idSites, $segment, $dateFrom, $dateTo);
         $job = Job::create(
@@ -74,6 +76,7 @@ final class JobFactory
             gmdate('Y-m-d H:i:s', $this->clock->now())
         );
         $job->estimatedVisits = $estimatedVisits;
+        $job->progress->startedUpTo = $startedUpTo;
         $this->jobs->insert($job);
 
         return $job;

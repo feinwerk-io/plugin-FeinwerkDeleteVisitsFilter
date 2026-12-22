@@ -204,6 +204,45 @@
     }
   }
 
+  // Narrow screens: the link to the visits goes below the website's name, so name and count keep the full width; the
+  // rows explain themselves without the column names.
+  @media (max-width: 600px) {
+    table.fwdvf-matches {
+      display: block;
+
+      tbody,
+      tfoot {
+        display: block;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+      }
+
+      td:last-child:not(:empty) {
+        // escaped: the LESS compiler of Matomo 5 would calculate it as a division
+        grid-column: ~"1 / -1";
+        padding: 0 20px 12px;
+      }
+
+      // One line below each website, not between its name and its link. !important as in HistoryTab.less: Matomo's
+      // entity table sets the border of every cell with !important.
+      &.dataTable tr:not(.subDataTableContainer) td {
+        border: 0 !important;
+      }
+
+      tr:not(:last-child) {
+        border-bottom: 1px solid @fwdvf-border;
+      }
+
+      thead,
+      td:last-child:empty {
+        display: none;
+      }
+    }
+  }
+
   .fwdvf-segment-definition {
     box-sizing: border-box;
     margin-top: 8px;
@@ -310,6 +349,25 @@
     }
   }
 
+  // Matomo's sticky table heads and the cells keep their stacking order inside the matches: below the action row.
+  .fwdvf-preview {
+    isolation: isolate;
+  }
+
+  // The matches and the sample are two parts: the second heading keeps its distance from the notes above it.
+  .fwdvf-preview h4 {
+    margin: 24px 0 8px;
+    font-size: 16px;
+  }
+
+  .fwdvf-warning {
+    margin: 0;
+
+    & + & {
+      margin-top: 8px;
+    }
+  }
+
   .fwdvf-sample {
     font-size: 13px;
   }
@@ -376,6 +434,15 @@
     white-space: nowrap;
   }
 
+  .fwdvf-actionbar-problem {
+    flex: 1 1 200px;
+    min-width: 0;
+    max-height: 30vh;
+    margin: 0;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+
   .fwdvf-actionbar-buttons {
     display: flex;
     flex-wrap: wrap;
@@ -433,9 +500,13 @@
     margin: 10px 0;
   }
 
-  code,
   li {
-    word-break: break-all;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .fwdvf-confirm-visits {
+    font-weight: 600;
   }
 
   .fwdvf-confirm-segment {

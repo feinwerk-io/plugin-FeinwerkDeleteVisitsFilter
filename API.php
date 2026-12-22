@@ -31,6 +31,7 @@ use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobNotFoundException;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobRepository;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobRunner;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\MatomoRunnerLock;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\ReportRecalculation;
 use Piwik\Translation\Translator;
 use Piwik\Version;
 
@@ -42,6 +43,8 @@ class API extends PluginAPI
 {
     /** Seconds one processJobs() call may work – the admin page calls it in a loop. */
     private const PROCESS_BUDGET_SECONDS = 15;
+    /** The same for one recalculateReports() call. */
+    private const RECALCULATE_BUDGET_SECONDS = 10;
 
     /** Allowed values of getJobs()' filters (empty: no filter). */
     private const STATUSES = [Job::STATUS_QUEUED, Job::STATUS_RUNNING, Job::STATUS_HELD, Job::STATUS_DONE, Job::STATUS_CANCELLED, Job::STATUS_FAILED];
@@ -54,6 +57,7 @@ class API extends PluginAPI
         private JobRunner $runner,
         private VisitFinder $finder,
         private DeletionPreview $preview,
+        private ReportRecalculation $recalculation,
         private SiteDirectory $sites,
         private PhpRuntime $runtime
     ) {
@@ -176,16 +180,25 @@ class API extends PluginAPI
 
     /**
      * Shows what a deletion would remove, without deleting: the matching visits per website, the total and a sample.
-     * Use it before createJob() and pass its total as expectedVisits.
+     * Use it before createJob() and pass its checked_at as startedUpTo: the deletion then takes no visit that started
+     * since. Matching visits that started earlier but arrive later (a log import, for example) are deleted too.
      *
      * @param int|string $idSites One website ID, a comma-separated list of IDs or "all".
      * @param string $segment Matomo segment definition (required).
      * @param string $dateFrom First day, YYYY-MM-DD, counted in each website's time zone.
      * @param string $dateTo Last day, YYYY-MM-DD (inclusive), not in the future.
      * @param int|string $sampleSize Number of sample visits, 0 to 100 (default 20).
-     * @return array{total: int, action_level: bool, sites: list<array{idsite: int, name: string, count: int}>, sample: list<array>}
-     *         total: matching visits; action_level: true when the segment uses page or conversion data (whole visits
-     *         are deleted anyway); sites: count per website; sample: visits spread over the websites with matches,
+     * @return array{checked_at: string, total: int, visits_total: int, action_level: bool, ip_mask_bytes: int, raw_data_limit: array{days: int, first_day: string, month: string}|null, sites: list<array{idsite: int, name: string, count: int, visits_total: int}>, sample: list<array>}
+     *         checked_at: time of the check (UTC, "Y-m-d H:i:s"), only visits that started up to it are counted;
+     *         total: matching visits; visits_total: all visits of these days, matching or not (a total close to it means
+     *         a wide segment); action_level: true when the segment uses page or conversion data (whole visits
+     *         are deleted anyway); ip_mask_bytes: when the segment has a condition on visitIp, how many bytes Matomo
+     *         cuts off stored IP addresses (0 to 4; with 2 the address 198.51.0.0 stands for 65,536 addresses and a whole
+     *         address matches nothing), else 0; raw_data_limit: where Matomo deletes raw data after a number of days:
+     *         days, first_day (YYYY-MM-DD, the first day with raw data; reports of earlier days are not calculated
+     *         again) and month (YYYY-MM, its month: the unique visitors can come out too low after the deletion); null
+     *         when Matomo deletes no raw data, the range starts after that month or nothing matches; sites: count and
+     *         all visits per website; sample: visits spread over the websites with matches,
      *         each with idsite, idvisit, visitor_id, time (website time zone, "Y-m-d H:i:s"), ip, browser and os
      *         (Matomo's codes), browser_name and os_name (readable names), device_type, actions, entry_url,
      *         referrer_type and referrer_name.
@@ -200,9 +213,10 @@ class API extends PluginAPI
 
     /**
      * Queues a deletion of every visit that matches the segment in the date range on the given websites and started
-     * up to the job's creation (created_at): visits that start while the job waits or runs are kept. The queue is
-     * worked off by processJobs(), the hourly task or the console. Deleted visits cannot be restored: check them with
-     * previewDeletion() first and pass its total as expectedVisits, or call with dryRun=1.
+     * up to startedUpTo (default: the job's creation): visits that start later are kept. The queue is worked off by
+     * processJobs(), the hourly task or the console. Deleted visits cannot be restored: check them with
+     * previewDeletion() first and pass its checked_at as startedUpTo and its total as expectedVisits, or call with
+     * dryRun=1.
      *
      * @param int|string $idSites One website ID, a comma-separated list of IDs or "all".
      * @param string $segment Matomo segment definition (required).
@@ -214,8 +228,11 @@ class API extends PluginAPI
      * @param int|string $expectedVisits Optional: the number of visits you expect to delete (the total of
      *                                   previewDeletion()). When it differs from the visits that match now, nothing is
      *                                   queued and the call answers HTTP 400 with both numbers. Empty: not checked.
-     * @param int|string $dryRun 1: only count, queue nothing (returns dry_run, total, action_level, sites); 0 (default).
-     * @return array With dryRun=1: {dry_run: true, total: int, action_level: bool, sites: list<{idsite, name, count}>}.
+     * @param int|string $dryRun 1: only count, queue nothing (returns dry_run, checked_at, total, action_level,
+     *                           sites); 0 (default).
+     * @param string $startedUpTo Optional: UTC time "YYYY-MM-DD HH:MM:SS", the checked_at of previewDeletion(). Visits
+     *                            that started later are kept. Empty or in the future: the time of this call.
+     * @return array With dryRun=1: {dry_run: true, checked_at: string, total: int, action_level: bool, sites: list<{idsite, name, count, visits_total}>}.
      *         Otherwise the created job:
      *         The job (`getJob` shape): idjob (int), status (queued, running, held, done, cancelled, failed),
      *         source (ui, api, console, rule, visitorlog), idrule (always null, reserved), idsites (int[]), segment (string),
@@ -224,23 +241,29 @@ class API extends PluginAPI
      *         deleted_visits (int), deleted_rows (rows per log table), batches (int), invalidated_dates (int, days
      *         marked for processing again), site_index and sites_total (int, the website being worked on),
      *         messages (list of {key, params}: translation keys, not text), error (string|null), created_by (login),
-     *         created_at, started_at, finished_at and heartbeat_at (UTC, "Y-m-d H:i:s", null until set).
+     *         created_at, started_at, finished_at and heartbeat_at (UTC, "Y-m-d H:i:s", null until set), started_up_to
+     *         (UTC, visits that started later are kept), may_need_recalculation (bool, true when
+     *         reports may still show the deleted visits: finished deletions of earlier versions, and those that were
+     *         interrupted and then cancelled; see recalculateReports()).
      */
-    public function createJob($idSites, $segment, $dateFrom, $dateTo, $batchSize = '', $source = 'api', $expectedVisits = '', $dryRun = '0')
+    public function createJob($idSites, $segment, $dateFrom, $dateTo, $batchSize = '', $source = 'api', $expectedVisits = '', $dryRun = '0', $startedUpTo = '')
     {
         Piwik::checkUserHasSuperUserAccess();
         $source = self::choiceParameter('source', $source, [Job::SOURCE_API, Job::SOURCE_UI]) ?: Job::SOURCE_API;
         $batchSize = self::countParameter('batchSize', $batchSize) ?? '';
         $dry = self::flagParameter('dryRun', $dryRun);
         $expected = self::countParameter('expectedVisits', $expectedVisits);
+        $startLimit = self::utcTimeParameter('startedUpTo', $startedUpTo);
         if ($dry || $expected !== null) {
-            $preview = $this->translated(fn() => $this->preview->build($idSites, $segment, $dateFrom, $dateTo, 0));
+            $preview = $this->translated(fn() => $this->preview->build($idSites, $segment, $dateFrom, $dateTo, 0, $startLimit));
+            $startLimit = $preview['checked_at']; // visits that started since were not counted
             if ($expected !== null && $preview['total'] !== $expected) {
                 throw self::badRequest(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorExpectedVisits', [$expected, $preview['total']]));
             }
             if ($dry) {
                 return [
                     'dry_run' => true,
+                    'checked_at' => $preview['checked_at'],
                     'total' => $preview['total'],
                     'action_level' => $preview['action_level'],
                     'sites' => $preview['sites'],
@@ -257,7 +280,8 @@ class API extends PluginAPI
             $source,
             Piwik::getCurrentUserLogin(),
             // just counted for expectedVisits: the job starts deleting without counting again
-            $expected !== null ? $preview['total'] : null
+            $expected !== null ? $preview['total'] : null,
+            $startLimit
         ));
 
         return $job->toApiArray();
@@ -280,6 +304,37 @@ class API extends PluginAPI
             'busy' => $result->busy,
             'jobs' => array_map(fn(Job $job) => $job->toApiArray(), $this->jobs->findActive()),
         ];
+    }
+
+    /**
+     * Marks the reports of a finished deletion's days for recalculation once more, for all visits and every segment.
+     * Only needed for deletions made with a version before 6.2.1 or 5.2.1, when a report with a segment still shows the
+     * deleted visits, and for deletions that were cancelled after an interruption (may_need_recalculation of the job,
+     * which stays true afterwards: once per deletion is enough); deletes nothing. Works for up to 10 seconds: call it again with the returned next as step until
+     * done is true. Days whose raw data Matomo has deleted keep their reports, and so do the weeks and the month they
+     * belong to. The reports are then calculated when they are next opened or, where only a cron job archives, by
+     * the next archiving run.
+     *
+     * @param int|string $idJob The deletion's ID. It must be finished (status done, cancelled or failed), else HTTP 400;
+     *                          unknown: HTTP 404.
+     * @param int|string $step 0 for the first call (default), then the next of the answer before.
+     * @return array{idjob: int, done: bool, next: int, steps: int, days: int, skipped_months: list<string>} next and
+     *         steps: progress (one step is a website and a calendar month); days: days marked in this call;
+     *         skipped_months: months (YYYY-MM) that keep their reports for at least one website, because Matomo no
+     *         longer has all of their raw data (in this call).
+     */
+    public function recalculateReports($idJob, $step = 0)
+    {
+        Piwik::checkUserHasSuperUserAccess();
+        $step = self::wholeNumber('step', $step, 0);
+        $job = $this->requireJob($idJob);
+        if (in_array($job->status, Job::ACTIVE_STATUSES, true)) {
+            throw self::badRequest(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorJobStateChange', [$job->idJob, $job->status]));
+        }
+
+        $budget = $this->runtime->budgetFor(self::RECALCULATE_BUDGET_SECONDS, MatomoRunnerLock::TTL);
+
+        return ['idjob' => (int) $job->idJob] + $this->recalculation->run($job, $step, $budget);
     }
 
     /**
@@ -334,7 +389,10 @@ class API extends PluginAPI
      *         deleted_visits (int), deleted_rows (rows per log table), batches (int), invalidated_dates (int, days
      *         marked for processing again), site_index and sites_total (int, the website being worked on),
      *         messages (list of {key, params}: translation keys, not text), error (string|null), created_by (login),
-     *         created_at, started_at, finished_at and heartbeat_at (UTC, "Y-m-d H:i:s", null until set).
+     *         created_at, started_at, finished_at and heartbeat_at (UTC, "Y-m-d H:i:s", null until set), started_up_to
+     *         (UTC, visits that started later are kept), may_need_recalculation (bool, true when
+     *         reports may still show the deleted visits: finished deletions of earlier versions, and those that were
+     *         interrupted and then cancelled; see recalculateReports()).
      */
     public function getJob($idJob)
     {
@@ -518,6 +576,21 @@ class API extends PluginAPI
     private static function wholeNumber(string $name, $value, int $default): int
     {
         return self::countParameter($name, $value) ?? $default;
+    }
+
+    /** An optional UTC time (YYYY-MM-DD HH:MM:SS), at most now; anything else is refused with HTTP 400. */
+    private static function utcTimeParameter(string $name, $value): ?string
+    {
+        $text = RequestValue::text($value);
+        if ($text === '') {
+            return null;
+        }
+        $time = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $text, new \DateTimeZone('UTC'));
+        if ($time === false || $time->format('Y-m-d H:i:s') !== $text) {
+            throw self::badRequest(Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorInvalidUtcTime', [$text, $name]));
+        }
+
+        return min($text, gmdate('Y-m-d H:i:s'));
     }
 
     private function window(int $idSite, DateRange $range): DateWindow

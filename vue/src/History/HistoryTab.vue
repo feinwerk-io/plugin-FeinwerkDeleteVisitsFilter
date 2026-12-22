@@ -124,7 +124,7 @@
                   <p v-if="job.segment">
                     <strong>
                       {{ translate('FeinwerkDeleteVisitsFilter_ConfirmSegmentLabel') }}
-                    </strong>
+                    </strong>{{ ' ' }}
                     <code class="fwdvf-code">{{ job.segment }}</code>
                   </p>
                   <p>
@@ -155,10 +155,19 @@
                       </li>
                     </ul>
                   </template>
-                  <p v-if="job.error" class="fwdvf-error">
-                    <strong>{{ translate('FeinwerkDeleteVisitsFilter_DetailsError') }}</strong>
-                    {{ job.error }}
+                  <p v-if="job.error">
+                    <span class="fwdvf-error">
+                      <strong>{{ translate('FeinwerkDeleteVisitsFilter_DetailsError') }}</strong>
+                      {{ job.error }}
+                    </span>
                   </p>
+                  <RecalculateReports
+                    v-if="job.may_need_recalculation"
+                    :id-job="job.idjob"
+                    :several-sites="job.idsites.length > 1"
+                    :reports-by-cron-only="reportsByCronOnly"
+                    :open-reports="openReports"
+                  />
                 </td>
               </tr>
             </template>
@@ -233,7 +242,10 @@ import { durationSeconds, normalizeRows } from '../lib/jobs';
 import { formatDuration } from '../lib/progress';
 import { allSiteIds, SiteNames } from '../lib/sites';
 import JobsStore from '../stores/Jobs.store';
-import { Job, JobStatus, JobTemplate } from '../types';
+import {
+  Job, JobStatus, JobTemplate, OpenReports,
+} from '../types';
+import RecalculateReports from './RecalculateReports.vue';
 
 export interface HistoryData {
   jobs: Job[];
@@ -256,10 +268,12 @@ const STATUSES: JobStatus[] = ['queued', 'running', 'held', 'done', 'cancelled',
 export default defineComponent({
   props: {
     siteNames: { type: Object as PropType<SiteNames>, required: true },
+    reportsByCronOnly: { type: Boolean, required: true },
+    openReports: { type: Object as PropType<OpenReports | null>, default: null },
   },
   emits: ['use-template'],
   components: {
-    ActivityIndicator, Alert, ContentBlock, Field, MatomoDialog,
+    ActivityIndicator, Alert, ContentBlock, Field, MatomoDialog, RecalculateReports,
   },
   data(): HistoryData {
     return {

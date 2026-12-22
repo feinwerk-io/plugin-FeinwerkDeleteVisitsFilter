@@ -7,18 +7,18 @@
 
 import { AjaxHelper, Matomo, translate } from 'CoreHome';
 import { isTransportErrorMessage } from './lib/errors';
-import { jobsParams, storedSegmentsParams } from './lib/requests';
+import { jobsParams, sendRequest, storedSegmentsParams } from './lib/requests';
 import { StoredSegment } from './lib/segment';
-import { Job, Preview, ProcessResult } from './types';
+import {
+  Job, Preview, ProcessResult, Recalculation,
+} from './types';
 
 // abortable: false – a hash change (tab switch, visitor profile) must not cancel a request: Matomo
 // never settles aborted requests. createErrorNotification: false – the page shows errors itself.
 const OPTIONS = { abortable: false, createErrorNotification: false };
 
-// All parameters go into the POST body. For `segment` this also stops AjaxHelper from adding the
-// page's (empty) segment to the URL, and long segments are not limited by the URL length.
 function call<R>(method: string, postParams: QueryParameters = {}): Promise<R> {
-  return AjaxHelper.post<R>({ method: `FeinwerkDeleteVisitsFilter.${method}` }, postParams, OPTIONS);
+  return sendRequest<R>(new AjaxHelper(), `FeinwerkDeleteVisitsFilter.${method}`, postParams);
 }
 
 // Matomo's API HTML-escapes exception messages; callers escape again where needed (Vue
@@ -48,9 +48,10 @@ export function createJob(
   dateFrom: string,
   dateTo: string,
   batchSize: string,
+  startedUpTo: string,
 ): Promise<{ idjob: number }> {
   return call<{ idjob: number }>('createJob', {
-    idSites, segment, dateFrom, dateTo, batchSize, source: 'ui',
+    idSites, segment, dateFrom, dateTo, batchSize, source: 'ui', startedUpTo,
   });
 }
 
@@ -77,6 +78,10 @@ export function cancelJob(idJob: number): Promise<Job> {
 
 export function retryJob(idJob: number): Promise<Job> {
   return call<Job>('retryJob', { idJob });
+}
+
+export function recalculateReports(idJob: number, step: number): Promise<Recalculation> {
+  return call<Recalculation>('recalculateReports', { idJob, step });
 }
 
 export function storedSegments(idSite: number): Promise<StoredSegment[]> {

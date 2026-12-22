@@ -48,6 +48,9 @@ class MatomoArchiveInvalidation implements ArchiveInvalidation
 
     public function removeOutdatedSegments(int $idSite, array $localDays): void
     {
+        if ($localDays === []) {
+            return;
+        }
         $daysByMonth = [];
         foreach ($localDays as $day) {
             $daysByMonth[str_replace('-', '_', substr($day, 0, 7))][] = $day;

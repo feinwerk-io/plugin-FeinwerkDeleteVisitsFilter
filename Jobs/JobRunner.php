@@ -263,6 +263,10 @@ final class JobRunner
             (string) $last['time']
         );
         if (!$this->saveProgress($job)) {
+            // cancelled in the meantime: nothing of this batch is deleted, so it must not look interrupted
+            $job->progress->endBatch();
+            $this->saveProgress($job);
+
             return false;
         }
 
@@ -366,12 +370,12 @@ final class JobRunner
     }
 
     /**
-     * The job's days in the website's timezone, limited to visits that started up to the job's creation: a deletion
-     * takes the visits that existed when it was confirmed, not those that start while it waits or runs.
+     * The job's days in the website's timezone, limited to visits that started up to the job's start limit: a deletion
+     * takes the visits that existed when its matches were checked, not those that started since.
      */
     private static function window(Job $job, string $timezone): DateWindow
     {
-        return DateWindow::forLocalDays($job->dateFrom, $job->dateTo, $timezone)->startedUpTo($job->createdAt);
+        return DateWindow::forLocalDays($job->dateFrom, $job->dateTo, $timezone)->startedUpTo($job->startLimit());
     }
 
     /**

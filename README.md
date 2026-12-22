@@ -17,9 +17,9 @@ background until they are done.
 - **Choose exactly what goes:** one website, several (also all whose name contains a text) or all websites; a preset
   such as "Last 30 days" or any range from the calendar, counted in each website's time zone; a saved segment, Matomo's
   segment editor or plain text. Any Matomo segment works, for example IP ranges, referrers, browsers or page URLs.
-- **Check before you delete:** the matching visits per website and in total, a sample with time, IP, browser, entry
-  page and referrer, a link to the visitor profile and to the visitor log. From 10,000 visits on you type the number of
-  visits to confirm.
+- **Check before you delete:** the matching visits per website and in total, with their share of all visits and a
+  warning when a segment matches half of them or more; a sample with time, IP, browser, entry page and referrer, a link
+  to the visitor profile and to the visitor log. From 10,000 visits on you type the number of visits to confirm.
 - **Built for large clean-ups:** deletions run as jobs in small steps, so even millions of visits do not run into
   timeouts. If you reload or close the page, the deletion continues in the background; very large ones can also run
   on the console without a time limit.
@@ -77,8 +77,8 @@ migrated. The previous console command `deletevisitsfilter:delete` keeps working
 - Segments without a valid condition and segments longer than 8192 characters are refused.
 - All of Matomo's log tables are cleaned, including those of other plugins. Matomo's shared action table is not
   touched; unused entries are removed by Matomo itself.
-- The affected days are marked for re-processing (including roll-up websites); reports are rebuilt by the next
-  archiving run.
+- The affected days are marked for re-processing (including roll-up websites); their reports are calculated again when
+  they are next opened or, where only a cron job calculates reports, by the next archiving run.
 
 ## Usage
 
@@ -89,16 +89,24 @@ migrated. The previous console command `deletevisitsfilter:delete` keeps working
 1. **Websites**: one website, several websites (also all whose name contains a text) or all websites.
 2. **Date range**: a preset such as "last 30 days" or "last year", or a range from the calendar.
 3. **Segment**: a saved segment, the segment editor or plain text (switch between editor and text mode; text mode shows a syntax hint and a character counter).
-4. **Check matches** shows the matching visits per website, a sample of visits (with the visitor profile) and a
-   link to the visitor log. Nothing is deleted yet.
+4. **Check matches** shows the matching visits per website and their share of all visits, for example
+   "400 of 12,300 (3%)", a sample of visits (with the visitor profile) and a link to the visitor log. Nothing is deleted
+   yet. Notes appear when a segment matches at least half of a website's visits, when Matomo shortens the IP addresses
+   your segment asks for, and when the date range reaches the days whose raw data it has already deleted.
 5. **Delete … visits** starts the deletion. From 10,000 visits on you must confirm by typing the number of visits.
-   Only visits that started before you confirm are deleted; visits that start later are kept.
+   Only visits that had started when you checked the matches are deleted; visits that started later are kept.
 
 Running deletions show progress, speed and the estimated remaining time. You can cancel them, reload the page or
 close it: they continue in the background (if background processing is switched off in the settings, keep the page
 open or use the console command). If the console or the background task is already working, the page tells
 you so. The "History" tab lists all deletions with filters and details; "Use as template" fills the form with the
 settings of an earlier deletion and "Try again" continues a failed one.
+
+**Recalculate reports.** Reports with a segment could keep showing visits that were deleted with a version before 6.2.1
+or 5.2.1. The details of such an earlier deletion in the History have a button "Recalculate reports" for that: Matomo then
+calculates the days of this deletion again. Days whose raw data Matomo has already deleted keep their reports, and so do
+the week and the month they belong to, because their unique visitors could no longer be counted. The page names the months
+it left alone.
 
 **Delete one visit from the Visits Log.** Switch on "Delete button in the Visits Log" under Administration → System →
 General settings → Feinwerk Delete Visits Filter. Super users then see a delete button at every visit of Matomo's Visits
@@ -123,7 +131,7 @@ shown. "Support" opens the Feinwerk contact form in a new tab.
 ### Console
 
 ```bash
-# Show matches without deleting
+# Show matches without deleting (a whole IP address only matches if this Matomo stores whole addresses, see the FAQ)
 ./console feinwerkdeletevisitsfilter:delete 1 "visitIp==192.168.1.1" 2024-01-01 2024-12-31 --dry-run
 
 # Delete (asks for confirmation; --yes skips it)
@@ -139,6 +147,9 @@ shown. "Support" opens the Feinwerk contact form in a new tab.
 # List jobs / cancel one
 ./console feinwerkdeletevisitsfilter:jobs
 ./console feinwerkdeletevisitsfilter:jobs --cancel=12
+
+# Have the reports of an earlier deletion calculated again
+./console feinwerkdeletevisitsfilter:jobs --recalculate=12
 ```
 
 Interrupting a running `delete` command (Ctrl+C) does not cancel the deletion: the job continues in the background. Cancel it
@@ -152,28 +163,30 @@ website's time zone; errors in the input answer with HTTP 400 and name the param
 
 | Method | Purpose |
 |---|---|
-| `FeinwerkDeleteVisitsFilter.previewDeletion` | Check first: matches per website, total and a sample of visits, nothing is deleted |
-| `FeinwerkDeleteVisitsFilter.createJob` | Queue a deletion of the matching visits that started up to its creation (later visits are kept); with `expectedVisits` nothing is queued when the number of matching visits differs from the one you checked, `dryRun=1` only counts |
+| `FeinwerkDeleteVisitsFilter.previewDeletion` | Check first: matches and all visits per website and in total, the time of the check and a sample of visits, nothing is deleted |
+| `FeinwerkDeleteVisitsFilter.createJob` | Queue a deletion of the matching visits that started up to `startedUpTo`, the `checked_at` of the check (default: now; later visits are kept); with `expectedVisits` nothing is queued when the number of matching visits differs from the one you checked, `dryRun=1` only counts |
 | `FeinwerkDeleteVisitsFilter.processJobs` | Work on the queue for up to 15 seconds; returns the active deletions |
 | `FeinwerkDeleteVisitsFilter.getJob` / `getJobs` | One deletion / the history (filters `status`, `source`) |
 | `FeinwerkDeleteVisitsFilter.cancelJob` / `retryJob` | Stop a deletion / continue a failed one |
+| `FeinwerkDeleteVisitsFilter.recalculateReports` | Have the reports of a finished deletion's days calculated again; repeat with the returned `next` as `step` until `done` |
 | `FeinwerkDeleteVisitsFilter.deleteVisit` | Delete one visit by `idSite` and `idVisit`, as the button in the Visits Log does |
 | `FeinwerkDeleteVisitsFilter.countVisits` | Number of matching visits |
 | `FeinwerkDeleteVisitsFilter.deleteVisits` | Deprecated: deletes the matching visits that started up to the call within one request, without check; use `createJob` |
 
 A safe deletion in three calls (here with curl; `TOKEN` is your token):
 
-    # 1. check: how many visits of the bot network match, per website?
+    # 1. check: how many visits of the bot network match, per website? (the whole range only matches if this Matomo
+    #    stores whole IP addresses, see the FAQ)
     curl -s https://matomo.example/index.php -d module=API -d format=json -d token_auth=TOKEN \
       -d method=FeinwerkDeleteVisitsFilter.previewDeletion -d idSites=1,3 \
       -d segment='visitIp>=192.0.2.0;visitIp<=192.0.2.255' -d dateFrom=2026-10-01 -d dateTo=2026-10-31
 
-    # 2. queue it with the total from step 1 (HTTP 400 and nothing queued if the number no longer matches;
-    #    the deletion itself removes every visit that matches when it runs)
+    # 2. queue it with total and checked_at from step 1 (HTTP 400 and nothing queued if the number no longer matches;
+    #    visits that started after the check are kept)
     curl -s https://matomo.example/index.php -d module=API -d format=json -d token_auth=TOKEN \
       -d method=FeinwerkDeleteVisitsFilter.createJob -d idSites=1,3 \
       -d segment='visitIp>=192.0.2.0;visitIp<=192.0.2.255' -d dateFrom=2026-10-01 -d dateTo=2026-10-31 \
-      -d expectedVisits=48409
+      -d expectedVisits=48409 -d startedUpTo='2026-11-02 09:15:00'
 
     # 3. work on it until "jobs" is empty (or leave it to the hourly task or the console command)
     curl -s https://matomo.example/index.php -d module=API -d format=json -d token_auth=TOKEN \
@@ -263,8 +276,18 @@ It uses the same deletion routine, but selects visits by segment, date range and
 time.
 
 **Are my reports corrected?**
-Yes. The affected days are marked for processing again, including roll-up websites; the next archiving run rebuilds the
-reports.
+Yes. The affected days are marked for processing again, including roll-up websites. The reports are right when they are
+next opened or, where only a cron job calculates reports, after its next run; the page tells you which applies. If
+Matomo deletes old raw data and calculates reports when they are opened, open the changed reports while their raw data
+is still there: a report that is calculated later is empty or incomplete. `./console core:archive` does that for all
+reports except those with segments that are processed in real time. The unique visitors of the week and the month whose
+raw data is partly deleted can come out too low after a deletion; if your Matomo also calculates yearly unique visitors (off by
+default), the same holds for that year.
+
+**Why does my IP address match nothing?**
+Matomo shortens the IP addresses it stores, by two bytes in its default setting: 198.51.100.7 becomes 198.51.0.0. Then a
+whole address or a narrow range usually matches nothing, and a shortened address stands for up to 65,536 addresses, so a
+segment on it can match other visitors too. After "Check matches" the page tells you when this applies.
 
 **What happens if I close the page?**
 The deletion continues: an hourly background task goes on where it stopped (unless a super user switched background

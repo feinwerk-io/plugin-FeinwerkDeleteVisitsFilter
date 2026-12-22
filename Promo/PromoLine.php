@@ -108,6 +108,22 @@ final class PromoLine
     ];
 
     /**
+     * This plugin's own message, beside the shared list: only in the tip line, and first once visits were deleted by a
+     * segment (lineFor()): whoever deletes bot visits wants to keep the next ones out.
+     */
+    private const SPAM_MESSAGE = 'spam';
+    private const SPAM = [
+        'title' => 'FeinwerkDeleteVisitsFilter_PromoSpamTitle',
+        'text' => 'FeinwerkDeleteVisitsFilter_PromoSpamText',
+        'link' => 'FeinwerkDeleteVisitsFilter_PromoSpamLink',
+        'urls' => [
+            'de' => 'https://plugins.feinwerk.io/de/plugins/FeinwerkTrackingSpamScore',
+            'en' => 'https://plugins.feinwerk.io/en/plugins/FeinwerkTrackingSpamScore',
+        ],
+        'product' => 'FeinwerkTrackingSpamScore',
+    ];
+
+    /**
      * Demo mode for Feinwerk's test instances: `promotions_demo = 1` in
      * [FeinwerkMarketplaceConnector] of config.ini.php, also without the connector. Every off switch still wins and the
      * audience stays admins and super users; demo only lifts the conditions (installed products, build floors) and
@@ -425,10 +441,21 @@ final class PromoLine
         return $switches['marketplace'] && $switches['internet'] && $switches['pluginsAdmin'] && $switches['autoUpdate'];
     }
 
+    /** @return array<string, mixed> */
+    private static function message(string $id): array
+    {
+        $message = $id === self::SPAM_MESSAGE ? self::SPAM : self::MESSAGES[$id] ?? null;
+        if ($message === null) {
+            throw new \InvalidArgumentException('message');
+        }
+
+        return $message;
+    }
+
     /** Landing page in the user's language (German or English) with the campaign parameters for Feinwerk's Matomo. */
     public static function url(string $id, string $language): string
     {
-        $urls = self::MESSAGES[$id]['urls'];
+        $urls = self::message($id)['urls'];
         $base = $urls[$language === 'de' ? 'de' : 'en'] ?? $urls['en'];
 
         return $base . (strpos($base, '?') !== false ? '&' : '?')
@@ -454,10 +481,7 @@ final class PromoLine
         ?array $user = null,
         ?array $campaigns = null
     ): array {
-        if (!isset(self::MESSAGES[$id])) {
-            throw new \InvalidArgumentException('message');
-        }
-        $message = self::MESSAGES[$id];
+        $message = self::message($id);
         $step = $id === self::CAMPAIGNS_MESSAGE && $campaigns !== null ? self::campaignsStep($campaigns, $language) : null;
         if ($step !== null) {
             return [
@@ -651,7 +675,7 @@ final class PromoLine
     }
 
     /** The line for the current user and website, null when nothing is shown. */
-    public static function current(int $idSite): ?array
+    public static function current(int $idSite, bool $afterDeletion = false): ?array
     {
         if (!self::shownToCurrentUser()) {
             return null;
@@ -669,6 +693,7 @@ final class PromoLine
                 'installer' => $superUser
                     && ConnectorInstaller::decide(ConnectorInstaller::environment()) !== ConnectorInstaller::HIDDEN,
                 'campaigns' => self::campaigns($idSite),
+                'afterDeletion' => $afterDeletion,
             ],
             [self::class, 'isInstalled'],
             [Piwik::class, 'translate'],
@@ -681,7 +706,8 @@ final class PromoLine
      * - Matomo for WordPress: no connector message;
      * - a super user whose Matomo cannot install from its Marketplace gets no connector message either;
      * - an admin gets the note who can install it;
-     * - the campaigns tip follows its step (campaigns(): none leaves it out).
+     * - the campaigns tip follows its step (campaigns(): none leaves it out);
+     * - after a deletion the tip against new bot visits comes first, while its plugin is not installed; else never.
      *
      * @param array{day: int, ecommerce: bool, demo: bool, wordpress: bool, superUser: bool, marketplace: bool} $env
      * @param callable(string): bool $isInstalled
@@ -700,7 +726,8 @@ final class PromoLine
         if ($env['superUser'] && !$env['marketplace']) {
             $candidates = array_values(array_diff($candidates, [self::CONNECTOR_MESSAGE]));
         }
-        $id = self::choose($candidates, $env['day']);
+        $spamFirst = !empty($env['afterDeletion']) && !$isInstalled(self::SPAM['product']);
+        $id = $spamFirst ? self::SPAM_MESSAGE : self::choose($candidates, $env['day']);
         if ($id === null) {
             return null;
         }

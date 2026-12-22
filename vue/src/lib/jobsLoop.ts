@@ -67,6 +67,8 @@ export interface JobsLoopDeps {
   cancelJob(idJob: number): Promise<Job>;
   /** Called once for every job that left the active list (done, cancelled or failed). */
   finished(job: Job): void;
+  /** Called for a job cancelled here once the step that was still running is counted, too. */
+  recounted(job: Job): void;
   describeError(error: unknown): string;
   wait(ms: number): Promise<void>;
   now(): number;
@@ -106,6 +108,9 @@ export class JobsLoop {
   private errorsInARow = 0;
 
   private reported: number[] = [];
+
+  /** Cancelled here while a step may have been running: its visits are missing in the answer. */
+  private recount: number[] = [];
 
   private readonly deps: JobsLoopDeps;
 
@@ -164,6 +169,9 @@ export class JobsLoop {
   /** Errors are passed to the caller, which shows them next to the button. */
   async cancel(idJob: number): Promise<void> {
     const job = await this.deps.cancelJob(idJob);
+    if (this.state.running) {
+      this.recount.push(idJob);
+    }
     await this.update(this.state.active.filter((active) => active.idjob !== idJob), [job]);
   }
 
@@ -179,6 +187,7 @@ export class JobsLoop {
       this.state.error = null;
       this.state.busy = result.busy;
       await this.update(result.jobs);
+      await this.countAgain();
       const working = result.jobs.some((job) => job.status === 'queued' || job.status === 'running');
       // A held job waits for a decision; only watched jobs not yet listed keep the loop going.
       const held = this.state.active.filter((job) => job.status === 'held').map((job) => job.idjob);
@@ -235,6 +244,17 @@ export class JobsLoop {
       }
     });
     if (finishedAny) {
+      this.state.finishedCount += 1;
+    }
+  }
+
+  private async countAgain(): Promise<void> {
+    const ids = this.recount;
+    this.recount = [];
+    const jobs = await Promise.all(ids.map((id) => this.deps.getJob(id).catch(() => null)));
+    const ended = jobs.filter((job): job is Job => job !== null && !isActive(job.status));
+    if (ended.length > 0) {
+      ended.forEach((job) => this.deps.recounted(job));
       this.state.finishedCount += 1;
     }
   }

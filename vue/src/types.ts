@@ -38,6 +38,10 @@ export interface Job {
   error: string | null;
   created_by: string | null;
   created_at: string;
+  /** Visits that started later are kept (UTC). */
+  started_up_to: string;
+  /** Reports with a segment may still show the deleted visits (deletions of earlier versions). */
+  may_need_recalculation: boolean;
   started_at: string | null;
   finished_at: string | null;
   heartbeat_at: string | null;
@@ -52,6 +56,8 @@ export interface PreviewSite {
   idsite: number;
   name: string;
   count: number;
+  /** All visits of these days, matching or not. */
+  visits_total: number;
 }
 
 export interface SampleVisit {
@@ -72,11 +78,43 @@ export interface SampleVisit {
   entry_url: string;
 }
 
+export interface RawDataLimit {
+  /** Matomo keeps raw data for this many days. */
+  days: number;
+  first_day: string;
+  month: string;
+}
+
 export interface Preview {
+  /** Time of the check (UTC): only visits that started up to it are counted and deleted. */
+  checked_at: string;
   total: number;
+  visits_total: number;
   action_level: boolean;
+  /** Bytes Matomo cuts off stored IP addresses; 0 without a condition on them. */
+  ip_mask_bytes: number;
+  /** Where Matomo deletes raw data: reports before first_day stay, its month is partly gone. */
+  raw_data_limit: RawDataLimit | null;
   sites: PreviewSite[];
   sample: SampleVisit[];
+}
+
+export interface Recalculation {
+  idjob: number;
+  done: boolean;
+  next: number;
+  steps: number;
+  days: number;
+  /** Months (YYYY-MM) that stay as they are: Matomo no longer has all of their raw data. */
+  skipped_months: string[];
+}
+
+/** Changed reports have to be opened before Matomo deletes their raw data. */
+export interface OpenReports {
+  /** Matomo keeps raw data for this many days. */
+  days: number;
+  /** A cron job runs: only reports with segments processed in real time have to be opened. */
+  cron: boolean;
 }
 
 export interface JobTemplate {
