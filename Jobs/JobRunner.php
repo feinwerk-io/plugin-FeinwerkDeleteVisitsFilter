@@ -249,7 +249,7 @@ final class JobRunner
      */
     private function deleteChunk(Job $job, int $idSite, string $timezone, array $chunk): bool
     {
-        $days = self::localDays($chunk, $timezone);
+        $days = $this->reportDays($idSite, $timezone, $chunk);
         // Distinct days are only counted for display; every batch invalidates its days again (before and after the
         // purge), because archiving may have run in between and would otherwise keep reports from partly deleted logs.
         $job->progress->addInvalidatedDays($idSite, $days);
@@ -269,7 +269,7 @@ final class JobRunner
         $result = $this->retrying(fn() => $this->purger->purge($idSite, $chunk));
         // After deleting: archiving may have run between the first call and the purge and rebuilt reports from rows
         // that were still there. Matomo skips days that are already pending.
-        $this->retrying(fn() => $this->invalidation->invalidate($idSite, $days));
+        $this->settleDays($idSite, $timezone, $days);
         $job->deletedVisits += $result->deletedVisits;
         $job->addDeletedRows($result->rowsPerTable);
         $job->progress->batches++;
@@ -284,6 +284,49 @@ final class JobRunner
         ]);
 
         return true;
+    }
+
+    /**
+     * Marks the reports of a deleted batch's days for recalculation and removes the outdated segment reports of days on
+     * which the website has no visit left (see ArchiveInvalidation::removeOutdatedSegments).
+     *
+     * @param list<string> $days
+     */
+    private function settleDays(int $idSite, string $timezone, array $days): void
+    {
+        $marked = $this->retrying(fn() => $this->invalidation->invalidate($idSite, $days));
+        $emptied = array_values(array_filter($marked, fn(string $day) => !$this->hasVisits($idSite, $timezone, $day)));
+        if ($emptied !== []) {
+            $this->retrying(fn() => $this->invalidation->removeOutdatedSegments($idSite, $emptied));
+        }
+    }
+
+    /**
+     * The days whose reports a batch changes: the days of its visits' last actions and, where Matomo still has raw
+     * data, the days before on which they were active. A day without any visit in the raw data (Matomo may have deleted
+     * it by itself) stays as it is: marked for recalculation, its reports would come out empty.
+     *
+     * @param list<array{idvisit: int, time: string, first?: string}> $chunk
+     * @return list<string>
+     */
+    private function reportDays(int $idSite, string $timezone, array $chunk): array
+    {
+        $ends = array_fill_keys(array_map(
+            static fn(array $visit) => DateWindow::localDayOf($visit['time'], $timezone),
+            $chunk
+        ), true);
+
+        return array_values(array_filter(
+            self::localDays($chunk, $timezone),
+            fn(string $day) => isset($ends[$day]) || $this->hasVisits($idSite, $timezone, $day)
+        ));
+    }
+
+    private function hasVisits(int $idSite, string $timezone, string $day): bool
+    {
+        return $this->retrying(
+            fn() => $this->source->windowEnd($idSite, DateWindow::forLocalDays($day, $day, $timezone), null, 1)
+        ) !== null;
     }
 
     /**
@@ -313,7 +356,7 @@ final class JobRunner
                 $job->deletedVisits += $result->deletedVisits;
                 $job->addDeletedRows($result->rowsPerTable);
             }
-            $this->retrying(fn() => $this->invalidation->invalidate($pending['site'], $pending['days']));
+            $this->settleDays($pending['site'], $this->sites->timezone($pending['site']), $pending['days']);
             $job->deletedVisits += count($pending['ids']) - count($present);
             $job->progress->batches++;
         }

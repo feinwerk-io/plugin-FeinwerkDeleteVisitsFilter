@@ -144,15 +144,8 @@ class VisitFinder implements VisitSource
      */
     private function segment(string $definition, int $idSite, string $fromUtc, string $toUtc): Segment
     {
-        // Matomo cuts longer definitions off (dropping e.g. a trailing exclusion); decoding can only shorten a string.
-        if (strlen($definition) > Segment::SEGMENT_TRUNCATE_LIMIT) {
-            throw new \InvalidArgumentException(
-                'The segment is longer than ' . Segment::SEGMENT_TRUNCATE_LIMIT . ' characters; Matomo would truncate it.'
-            );
-        }
-
         // Start/end dates let Matomo restrict its action lookups instead of building an unbounded subquery.
-        $segment = new Segment($definition, [$idSite], Date::factory($fromUtc), Date::factory($toUtc));
+        $segment = MatomoSegment::create($definition, [$idSite], Date::factory($fromUtc), Date::factory($toUtc));
 
         // E.g. "0" is falsy and becomes NO segment, which matches every visit. Never delete on that basis.
         if ($segment->isEmpty()) {

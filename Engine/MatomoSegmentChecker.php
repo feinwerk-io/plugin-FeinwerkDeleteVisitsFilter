@@ -16,13 +16,10 @@ class MatomoSegmentChecker implements SegmentChecker
 {
     public function check(string $segment, int $idSite): ?string
     {
-        // Matomo cuts longer definitions off (dropping e.g. a trailing exclusion).
-        if (strlen($segment) > Segment::SEGMENT_TRUNCATE_LIMIT) {
-            return Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorSegmentTooLong', [Segment::SEGMENT_TRUNCATE_LIMIT]);
-        }
-
         try {
-            $parsed = new Segment($segment, [$idSite]);
+            $parsed = MatomoSegment::create($segment, [$idSite]);
+        } catch (\LengthException $e) {
+            return Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorSegmentTooLong', [Segment::SEGMENT_TRUNCATE_LIMIT]);
         } catch (\Exception $e) {
             return $e->getMessage();
         }
