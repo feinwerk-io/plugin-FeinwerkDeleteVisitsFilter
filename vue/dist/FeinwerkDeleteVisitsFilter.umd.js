@@ -930,6 +930,16 @@ function toEditorEncoding(definition) {
   return result;
 }
 /**
+ * A definition for a link into Matomo, in Matomo's own form (values encoded twice), so that its
+ * reports match the same visits as this plugin. Escaped separators and definitions encoded as a
+ * whole stay as they are.
+ */
+function forMatomo(definition) {
+  // a separator at the very end belongs to the last value
+  const plain = conditions(definition.replace(/[;,]$/, '')).every(condition => CONDITION.test(condition.trim()));
+  return plain ? toEditorEncoding(definition) : definition;
+}
+/**
  * Matomo's segment editor draws a row per condition and asks the server for value suggestions
  * per row, so a long list (hundreds of IP addresses) would send hundreds of requests and stall
  * the page.
@@ -1626,10 +1636,11 @@ function PreviewResultvue_type_template_id_6e1ef9bd_render(_ctx, _cache, $props,
  * @link    https://matomo.org
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
+
 /** Link to Matomo's visitor log for one website, date range and segment (relative to index.php). */
 function visitorLogUrl(idSite, from, to, segment) {
   const context = `idSite=${idSite}&period=range&date=${from},${to}`;
-  return `?module=CoreHome&action=index&${context}#?${context}` + `&category=General_Visitors&subcategory=Live_VisitorLog&segment=${encodeURIComponent(segment)}`;
+  return `?module=CoreHome&action=index&${context}#?${context}` + `&category=General_Visitors&subcategory=Live_VisitorLog&segment=${encodeURIComponent(forMatomo(segment))}`;
 }
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-typescript/node_modules/cache-loader/dist/cjs.js??ref--15-0!./node_modules/babel-loader/lib!./node_modules/@vue/cli-plugin-typescript/node_modules/ts-loader??ref--15-2!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/PreviewResult.vue?vue&type=script&lang=ts
 /*!

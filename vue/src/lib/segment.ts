@@ -79,6 +79,18 @@ export function toEditorEncoding(definition: string): string {
 }
 
 /**
+ * A definition for a link into Matomo, in Matomo's own form (values encoded twice), so that its
+ * reports match the same visits as this plugin. Escaped separators and definitions encoded as a
+ * whole stay as they are.
+ */
+export function forMatomo(definition: string): string {
+  // a separator at the very end belongs to the last value
+  const plain = conditions(definition.replace(/[;,]$/, ''))
+    .every((condition) => CONDITION.test(condition.trim()));
+  return plain ? toEditorEncoding(definition) : definition;
+}
+
+/**
  * Matomo's segment editor draws a row per condition and asks the server for value suggestions
  * per row, so a long list (hundreds of IP addresses) would send hundreds of requests and stall
  * the page.

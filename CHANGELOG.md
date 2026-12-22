@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.1
+
+- After a deletion, reports with a segment lose the deleted visits too, on every Matomo. Before, they could keep showing them for good where reports are calculated when somebody opens them (Matomo's default setting), also with an archiving cron. The same holds for days on which a deletion leaves no visit at all, where only a cron job archives. To correct a segment's reports after a deletion made with an earlier version, name the website, the days and the segment: `./console core:invalidate-report-data --sites=1 --dates=2026-11-01,2026-11-30 --segment="deviceType==smartphone"`.
+- A semicolon or comma inside a segment value and a space or plus sign at its end (for example a page title that ends with `;`) are matched exactly as in Matomo. Before, they could get lost, so the segment matched more visits than its text says; the number and the sample shown before deleting already included them. The link to the Visits Log shows the same visits.
+- When a deleted visit started on a day whose raw data Matomo has already deleted, the reports of that day stay as they are.
+
 ## 5.2.0
 
 - Spanish and Italian texts quote values with «…» like the rest of the language.
