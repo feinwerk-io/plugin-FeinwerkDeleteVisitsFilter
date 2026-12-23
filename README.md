@@ -89,8 +89,8 @@ migrated. The previous console command `deletevisitsfilter:delete` keeps working
 1. **Websites**: one website, several websites (also all whose name contains a text) or all websites.
 2. **Date range**: a preset such as "last 30 days" or "last year", or a range from the calendar.
 3. **Segment**: a saved segment, the segment editor or plain text (switch between editor and text mode; text mode shows a syntax hint and a character counter).
-4. **Check matches** shows the matching visits per website and their share of all visits, for example
-   "400 of 12,300 (3%)", a sample of visits (with the visitor profile) and a link to the visitor log. Nothing is deleted
+4. **Check matches** shows the number of matching visits and their share of all visits, for several websites also per
+   website, for example "400 of 12,300 (3%)", a sample of visits (with the visitor profile) and a link to the visitor log. Nothing is deleted
    yet. Notes appear when a segment matches at least half of a website's visits, when Matomo shortens the IP addresses
    your segment asks for, and when the date range reaches the days whose raw data it has already deleted.
 5. **Delete … visits** starts the deletion. From 10,000 visits on you must confirm by typing the number of visits.
@@ -238,7 +238,9 @@ tips are part of the plugin: nothing is loaded from outside and nothing is sent.
 new tab and carry only the campaign parameters `mtm_campaign`, `mtm_source` and `mtm_content`. The tip for Feinwerk
 Connector takes a super user to the connector in Matomo's own Marketplace (same tab, no campaign parameters) and is
 shown to super users only when this Matomo can install plugins from there; admins go to its page on plugins.matomo.org.
-This tip is not shown inside Matomo for WordPress.
+This tip is not shown inside Matomo for WordPress. Where your Matomo can start a free trial of a paid plugin (Feinwerk
+Connector 5.16.0 or newer), its tip names the trial with the price, and takes a super user to the plugin's page in the
+connector (same tab, no campaign parameters).
 
 To switch the tips off for this plugin, add to `config/config.ini.php`:
 
@@ -285,7 +287,8 @@ default), the same holds for that year.
 **Why does my IP address match nothing?**
 Matomo shortens the IP addresses it stores, by two bytes in its default setting: 198.51.100.7 becomes 198.51.0.0. Then a
 whole address or a narrow range usually matches nothing, and a shortened address stands for up to 65,536 addresses, so a
-segment on it can match other visitors too. After "Check matches" the page tells you when this applies.
+segment on it can match other visitors too. After "Check matches" the page tells you when this applies, and
+when nothing matched it offers to check again with the shortened address.
 
 **What happens if I close the page?**
 The deletion continues: an hourly background task goes on where it stopped (unless a super user switched background

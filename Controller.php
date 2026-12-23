@@ -16,10 +16,9 @@ use Piwik\Nonce;
 use Piwik\Piwik;
 use Piwik\Plugin\Manager as PluginManager;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\ConnectorInstaller\ConnectorInstaller;
-use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\Job;
-use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobRepository;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Promo\PromoLine;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Promo\PromoPlacements;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Promo\RecentDeletion;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Ui\AdminPageProps;
 use Piwik\Site;
 use Piwik\Url;
@@ -196,23 +195,11 @@ class Controller extends \Piwik\Plugin\ControllerAdmin
     private static function promoLine(int $idSite): string
     {
         try {
-            $promo = PromoLine::current($idSite, self::hasDeletedBySegment());
+            $promo = PromoLine::current($idSite, StaticContainer::get(RecentDeletion::class)->bySegment());
 
             return $promo === null ? '' : PromoLine::render($promo);
         } catch (\Throwable $e) {
             return '';
         }
-    }
-
-    /** Whether visits were deleted by a segment lately; a single visit deleted from the Visits Log does not count. */
-    private static function hasDeletedBySegment(): bool
-    {
-        foreach (StaticContainer::get(JobRepository::class)->find(0, 20, Job::STATUS_DONE) as $job) {
-            if ($job->source !== Job::SOURCE_VISITORLOG && $job->deletedVisits > 0) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

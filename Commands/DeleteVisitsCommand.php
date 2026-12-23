@@ -84,8 +84,10 @@ class DeleteVisitsCommand extends ConsoleCommand
                 $summary['ip_mask_bytes']
             ));
         }
-        if ($summary['raw_data_limit'] !== null) {
-            $output->writeln('<comment>' . self::rawDataNote($summary['raw_data_limit'], $args[2], $args[3]) . '</comment>');
+        $limit = $summary['raw_data_limit'];
+        // without matches only the days whose visits are already gone matter
+        if ($limit !== null && ($summary['total'] > 0 || $args[2] < $limit['first_day'])) {
+            $output->writeln('<comment>' . self::rawDataNote($limit, $args[2], $summary['total'] > 0 ? $args[3] : '') . '</comment>');
         }
         if ($input->getOption('dry-run')) {
             return self::SUCCESS;
@@ -144,7 +146,10 @@ class DeleteVisitsCommand extends ConsoleCommand
         return $job->status === Job::STATUS_DONE ? self::SUCCESS : self::FAILURE;
     }
 
-    /** @param array{days: int, first_day: string, month: string} $limit see DeletionPreview::build() */
+    /**
+     * @param array{days: int, first_day: string, month: string} $limit see DeletionPreview::build()
+     * @param string $to last day of the deletion, '' when there is nothing to delete
+     */
     private static function rawDataNote(array $limit, string $from, string $to): string
     {
         $note = sprintf('Matomo deletes raw data after %d days.', $limit['days']);

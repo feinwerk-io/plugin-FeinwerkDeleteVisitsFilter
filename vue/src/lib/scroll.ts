@@ -5,6 +5,12 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
+/** A phone's width, as in the stylesheets. */
+export function isNarrow(): boolean {
+  return typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 600px)').matches;
+}
+
 /** Whether the user asked the system for less motion. */
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined'

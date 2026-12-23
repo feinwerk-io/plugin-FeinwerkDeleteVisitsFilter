@@ -234,7 +234,10 @@ import {
   ActivityIndicator, Alert, ContentBlock, MatomoDialog, translate,
 } from 'CoreHome';
 import { Field } from 'CorePluginsAdmin';
-import { errorMessage, getJobs, retryJob } from '../api';
+import {
+  errorMessage, getJobs, retryJob, startErrorMessage,
+} from '../api';
+import { isApiAnswer } from '../lib/errors';
 import {
   dateRangeParts, formatCount, formatUtc, messageText, sitesText, sourceLabel, statusLabel,
 } from '../labels';
@@ -420,7 +423,12 @@ export default defineComponent({
         JobsStore.run();
         await this.reload(this.pendingOffset);
       } catch (e) {
-        this.error = errorMessage(e);
+        this.error = startErrorMessage(e);
+        if (!isApiAnswer(e)) {
+          // if the server did queue it again, it shows up as running or with its result
+          JobsStore.watch(job.idjob);
+          JobsStore.run();
+        }
       } finally {
         this.retrying = this.retrying.filter((id) => id !== job.idjob);
       }

@@ -40,19 +40,35 @@
     }
   }
 
-  // One line per finished deletion: its result, then Show in History and Hide.
+  // A finished deletion: its outcome, below it when the reports show it, then Show in History and Hide. On narrow
+  // screens Hide stays at the top right and Show in History goes below the text.
   .fwdvf-result {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-  }
-
-  .fwdvf-result-actions {
-    display: inline-flex;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
     align-items: center;
     gap: 8px;
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+  }
+
+  .fwdvf-result-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    > * {
+      display: block;
+    }
+  }
+
+  .fwdvf-result-history {
+    @media (max-width: 600px) {
+      grid-row: 2;
+      grid-column: ~"1 / -1";
+      justify-self: start;
+    }
   }
 
   .fwdvf-result-dismiss {

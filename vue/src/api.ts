@@ -6,7 +6,7 @@
  */
 
 import { AjaxHelper, Matomo, translate } from 'CoreHome';
-import { isTransportErrorMessage } from './lib/errors';
+import { isApiAnswer } from './lib/errors';
 import { jobsParams, sendRequest, storedSegmentsParams } from './lib/requests';
 import { StoredSegment } from './lib/segment';
 import {
@@ -25,10 +25,16 @@ function call<R>(method: string, postParams: QueryParameters = {}): Promise<R> {
 // interpolation, NotificationsStore), so decode here to avoid double escaping. AjaxHelper's fixed
 // English transport failure texts are replaced by a translated one.
 export function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message && !isTransportErrorMessage(error.message)) {
-    return Matomo.helper.htmlDecode(error.message);
-  }
-  return translate('FeinwerkDeleteVisitsFilter_RequestFailed');
+  return isApiAnswer(error)
+    ? Matomo.helper.htmlDecode(error.message)
+    : translate('FeinwerkDeleteVisitsFilter_RequestFailed');
+}
+
+// Without an answer nobody knows whether the server still made the job.
+export function startErrorMessage(error: unknown): string {
+  return isApiAnswer(error)
+    ? errorMessage(error)
+    : translate('FeinwerkDeleteVisitsFilter_StartWithoutAnswer');
 }
 
 export function previewDeletion(

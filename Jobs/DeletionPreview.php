@@ -76,7 +76,7 @@ class DeletionPreview
             'visits_total' => $visitsTotal,
             'action_level' => $actionLevel,
             'ip_mask_bytes' => $maskBytes,
-            'raw_data_limit' => $total > 0 ? $this->matomo->rawDataLimit($input['range']->from) : null,
+            'raw_data_limit' => $this->matomo->rawDataLimit($input['range']->from),
             'sites' => $sites,
             'sample' => $sample,
         ];

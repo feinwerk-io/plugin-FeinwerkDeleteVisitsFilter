@@ -16,3 +16,8 @@ const TRANSPORT_ERROR_MESSAGES = [
 export function isTransportErrorMessage(message: string): boolean {
   return TRANSPORT_ERROR_MESSAGES.indexOf(message) !== -1;
 }
+
+/** Whether the API answered with this error; else the request got no answer (see sendRequest). */
+export function isApiAnswer(error: unknown): error is Error {
+  return error instanceof Error && error.message !== '' && !isTransportErrorMessage(error.message);
+}

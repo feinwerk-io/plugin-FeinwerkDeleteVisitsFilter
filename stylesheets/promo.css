@@ -4,6 +4,17 @@
  * variables or mixins) and follows dark mode where Matomo has one (5.12+).
  */
 
+/* Matomo's focus colour has about 3:1 on dark surfaces, this one more than 6:1 */
+[data-theme-mode="dark"] {
+    --fw-focus-ring: #8fc0f5;
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme-mode="auto"] {
+        --fw-focus-ring: #8fc0f5;
+    }
+}
+
 /* shown once javascripts/promo.js has checked the 30-day dismissal and the one-per-page rule, so nothing flashes */
 .fwpromo-line:not([data-fwpromo-ready]),
 .fwpromo-box:not([data-fwpromo-ready]) {
@@ -19,7 +30,7 @@
 .fwpromo-line[data-fwpromo-ready] {
     display: flex;
     flex-wrap: nowrap;
-    align-items: baseline;
+    align-items: center;
     gap: 6px;
     margin: 2px 0 6px;
     font-size: 12px;
@@ -109,6 +120,15 @@
     text-overflow: ellipsis;
 }
 
+/* the free trial before the sentence (for admins after it), its price small beside it */
+.fwpromo-line__text b {
+    font-weight: 600;
+}
+
+.fwpromo-line__text small.fwpromo-line__trial-price {
+    font-size: 11px;
+}
+
 .fwpromo-line__link {
     flex: none;
     white-space: nowrap;
@@ -179,7 +199,7 @@
 
 .fwpromo-line__dismiss:focus-visible,
 .fwpromo-box__dismiss:focus-visible {
-    outline: 2px solid var(--theme-color-focus-ring, #0969da);
+    outline: 2px solid var(--fw-focus-ring, var(--theme-color-focus-ring, #0969da));
     outline-offset: 2px;
 }
 
@@ -234,6 +254,26 @@
 .fwpromo-box p.fwpromo-box__text {
     margin-bottom: 6px;
     color: var(--theme-color-text-light, #444);
+}
+
+/* the free trial of a paid plugin, the price small beside it, whole on the next line where there is no room */
+.fwpromo-box p.fwpromo-box__trial {
+    margin: 0 0 6px;
+    padding: 0;
+    color: var(--theme-color-text, #212121);
+}
+
+.fwpromo-box__trial b {
+    margin-right: 4px;
+    font-weight: 600;
+}
+
+/* outranks the indent of older kit copies on the same page */
+.fwpromo-box p.fwpromo-box__trial small {
+    display: inline-block;
+    margin-left: 0;
+    color: var(--theme-color-text-lighter, #646464);
+    font-size: 12px;
 }
 
 .fwpromo-box__dismiss {

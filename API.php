@@ -134,9 +134,9 @@ class API extends PluginAPI
      *         cuts off stored IP addresses (0 to 4; with 2 the address 198.51.0.0 stands for 65,536 addresses and a whole
      *         address matches nothing), else 0; raw_data_limit: where Matomo deletes raw data after a number of days:
      *         days, first_day (YYYY-MM-DD, the first day with raw data; reports of earlier days are not calculated
-     *         again) and month (YYYY-MM, its month: the unique visitors can come out too low after the deletion); null
-     *         when Matomo deletes no raw data, the range starts after that month or nothing matches; sites: count and
-     *         all visits per website; sample: visits spread over the websites with matches,
+     *         again, and their visits are usually gone) and month (YYYY-MM, its month: the unique visitors can come
+     *         out too low after the deletion); null when Matomo deletes no raw data or the range starts after that
+     *         month; sites: count and all visits per website; sample: visits spread over the websites with matches,
      *         each with idsite, idvisit, visitor_id, time (website time zone, "Y-m-d H:i:s"), ip, browser and os
      *         (Matomo's codes), browser_name and os_name (readable names), device_type, actions, entry_url,
      *         referrer_type and referrer_name.

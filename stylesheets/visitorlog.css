@@ -36,7 +36,7 @@
 }
 
 .fwdvf-vl-delete:focus-visible {
-    outline: 2px solid var(--theme-color-focus-ring, #0969da);
+    outline: 2px solid var(--fw-focus-ring, var(--theme-color-focus-ring, #0969da));
     outline-offset: 2px;
 }
 
@@ -90,6 +90,6 @@
 
 .fwdvf-vl-done:focus-visible,
 .fwdvf-vl-gone:focus-visible {
-    outline: 2px solid var(--theme-color-focus-ring, #0969da);
+    outline: 2px solid var(--fw-focus-ring, var(--theme-color-focus-ring, #0969da));
     outline-offset: 2px;
 }

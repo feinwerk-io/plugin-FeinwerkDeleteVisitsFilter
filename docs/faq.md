@@ -14,7 +14,7 @@ Yes. The affected days are marked for processing again, including roll-up websit
 
 __Why does my IP address match nothing?__
 
-Matomo shortens the IP addresses it stores, by two bytes in its default setting: 198.51.100.7 becomes 198.51.0.0. Then a whole address or a narrow range usually matches nothing, and a shortened address stands for up to 65,536 addresses, so a segment on it can match other visitors too. After "Check matches" the page tells you when this applies.
+Matomo shortens the IP addresses it stores, by two bytes in its default setting: 198.51.100.7 becomes 198.51.0.0. Then a whole address or a narrow range usually matches nothing, and a shortened address stands for up to 65,536 addresses, so a segment on it can match other visitors too. After "Check matches" the page tells you when this applies, and when nothing matched it offers to check again with the shortened address.
 
 __What happens if I close the page?__
 
