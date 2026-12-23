@@ -14,18 +14,26 @@
           :inline-help="batchSizeHelp"
         />
       </details>
-      <template v-if="currentPreview">
-        <PreviewResult
+      <!-- always there, so screen readers announce the answer when it is added -->
+      <div aria-live="polite">
+        <NoMatches
+          v-if="currentPreview && !hasMatches"
           :preview="currentPreview"
           :date-from="dates.from"
           :date-to="dates.to"
           :segment="segment.trim()"
-          :reports-by-cron-only="reportsByCronOnly"
+          :checking="previewing"
+          @check-with="checkWith($event)"
         />
-        <Alert v-if="currentPreview.total === 0" severity="info">
-          {{ translate('FeinwerkDeleteVisitsFilter_NoVisitsFound') }}
-        </Alert>
-      </template>
+      </div>
+      <PreviewResult
+        v-if="currentPreview && hasMatches"
+        :preview="currentPreview"
+        :date-from="dates.from"
+        :date-to="dates.to"
+        :segment="segment.trim()"
+        :reports-by-cron-only="reportsByCronOnly"
+      />
       <!-- The action of the moment stays at the bottom of the screen while the form is in -->
       <!-- view, with what it acts on, or with what went wrong: a message above it would be out -->
       <!-- of view. One filled button: once matches are shown, the delete -->
@@ -38,21 +46,12 @@
         </div>
         <p v-else class="fwdvf-actionbar-summary" :title="actionSummary">{{ actionSummary }}</p>
         <div class="fwdvf-actionbar-buttons">
-          <div v-if="hasMatches" class="fwdvf-check">
+          <!-- one button in both states, so it keeps the focus -->
+          <div class="fwdvf-check">
             <button
+              ref="check"
               type="button"
-              class="btn btn-outline fwdvf-check-again"
-              :disabled="previewing"
-              @click="checkMatches()"
-            >
-              {{ translate('FeinwerkDeleteVisitsFilter_CheckMatches') }}
-            </button>
-            <ActivityIndicator :loading="previewing" />
-          </div>
-          <div v-else class="fwdvf-check">
-            <button
-              type="button"
-              class="btn fwci-primary"
+              :class="hasMatches ? 'btn btn-outline' : 'btn fwci-primary'"
               :disabled="previewing"
               @click="checkMatches()"
             >
@@ -78,7 +77,7 @@
       v-model="confirmOpen"
       :total="currentPreview ? currentPreview.total : 0"
       :visits-total="currentPreview ? currentPreview.visits_total : 0"
-      :wide-text="currentPreview ? wideText(currentPreview.sites) : ''"
+      :warnings="confirmWarnings"
       :threshold="confirmThreshold"
       :sites-text="selectedSitesText"
       :date-range-text="dateRangeText(dates.from, dates.to)"
@@ -98,16 +97,17 @@
 
 import { defineComponent, nextTick, PropType } from 'vue';
 import {
-  ActivityIndicator, Alert, ContentBlock, translate,
+  ActivityIndicator, ContentBlock, translate,
 } from 'CoreHome';
 import { Field, SaveButton } from 'CorePluginsAdmin';
 import {
-  createJob, errorMessage, getJob, previewDeletion,
+  createJob, errorMessage, getJob, previewDeletion, startErrorMessage,
 } from '../api';
 import {
-  dateRangeText, formatCount, matchesText, sitesText, wideText,
+  dateRangeText, formatCount, maskedIpText, matchesText, sitesText, wideText,
 } from '../labels';
 import { DateSelection, rangeForPreset, rangeProblem } from '../lib/dateRange';
+import { isApiAnswer } from '../lib/errors';
 import { isValidBatchSize } from '../lib/jobs';
 import { scrollToMatches, scrollToRunning } from '../lib/scroll';
 import { isPreviewFresh, previewInputKey } from '../lib/previewGate';
@@ -119,6 +119,7 @@ import JobsStore from '../stores/Jobs.store';
 import { JobTemplate, Preview } from '../types';
 import ConfirmDeleteDialog from './ConfirmDeleteDialog.vue';
 import DateRangeSelect from './DateRangeSelect.vue';
+import NoMatches from './NoMatches.vue';
 import PreviewResult from './PreviewResult.vue';
 import SegmentInput from './SegmentInput.vue';
 import SitePicker from './SitePicker.vue';
@@ -149,11 +150,11 @@ export default defineComponent({
   },
   components: {
     ActivityIndicator,
-    Alert,
     ConfirmDeleteDialog,
     ContentBlock,
     DateRangeSelect,
     Field,
+    NoMatches,
     PreviewResult,
     SaveButton,
     SegmentInput,
@@ -225,6 +226,14 @@ export default defineComponent({
     problem(): string | null {
       return this.attempted && this.inputError ? this.inputError : this.error;
     },
+    /** What the segment may match beside the intended visits, once more in the confirmation. */
+    confirmWarnings(): string[] {
+      const preview = this.currentPreview;
+      return preview ? [
+        wideText(preview.sites),
+        maskedIpText(preview.ip_mask_bytes, this.segment),
+      ].filter((text) => text !== '') : [];
+    },
     inputError(): string | null {
       if (!this.selectedIds.length) {
         return translate('FeinwerkDeleteVisitsFilter_ErrorNoSite');
@@ -261,7 +270,6 @@ export default defineComponent({
   methods: {
     formatCount,
     dateRangeText,
-    wideText,
     applyTemplate(template: JobTemplate): void {
       this.sites = choiceFromIds(template.idSites, this.allIds);
       this.dates = { preset: 'custom', from: template.dateFrom, to: template.dateTo };
@@ -273,6 +281,7 @@ export default defineComponent({
     async checkMatches(): Promise<void> {
       this.attempted = true;
       if (this.inputError) {
+        nextTick(() => this.keepFocus());
         return;
       }
       const key = this.inputKey;
@@ -294,6 +303,20 @@ export default defineComponent({
         }
       } finally {
         this.previewing = false;
+        nextTick(() => this.keepFocus());
+      }
+    },
+    /** Checks again with a segment the page offers; the editor or text field takes it first. */
+    async checkWith(segment: string): Promise<void> {
+      this.segment = segment;
+      await nextTick();
+      await this.checkMatches();
+    },
+    /** A button that was disabled or went away has lost the focus. */
+    keepFocus(): void {
+      const check = this.$refs.check as HTMLElement | undefined;
+      if (check && document.activeElement === document.body) {
+        check.focus({ preventScroll: true });
       }
     },
     async startDeletion(): Promise<void> {
@@ -329,7 +352,11 @@ export default defineComponent({
           .catch(() => undefined);
         this.preview = null;
       } catch (e) {
-        this.error = errorMessage(e);
+        this.error = startErrorMessage(e);
+        if (!isApiAnswer(e)) {
+          // if the server did make the job, it shows up as running
+          JobsStore.run();
+        }
       } finally {
         this.creating = false;
       }

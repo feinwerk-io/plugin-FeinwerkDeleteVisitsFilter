@@ -27,18 +27,28 @@ export interface RequestHelper {
   useCallbackInCaseOfError(): void;
   setErrorCallback(callback: null): void;
   send(): Promise<unknown>;
+  /** The request itself, there once send() was called. */
+  requestHandle?: { fail(callback: (xhr: { status: number }) => void): unknown } | null;
 }
+
+/**
+ * A request that lost its connection is given up after this pause: when the user leaves the page,
+ * the browser ends its requests the same way, and the page is gone before an error could flash up.
+ */
+export const LOST_AFTER_MS = 1000;
 
 /**
  * An API request whose parameters are all in the body: the length of a segment is not limited by
  * the URL then. AjaxHelper.post() is not used for it: before Matomo 5.9 it adds an empty segment to
  * the URL, and Matomo prefers that one to the segment in the body. Rejects with the API's message;
- * a request without an API answer rejects with something that is no Error.
+ * a request without an API answer rejects with something that is no Error. That includes a lost
+ * connection (status 0), on which send() itself would stay silent for good.
  */
 export function sendRequest<R>(
   helper: RequestHelper,
   method: string,
   postParams: Record<string, unknown>,
+  lostAfterMs = LOST_AFTER_MS,
 ): Promise<R> {
   helper.setFormat('json');
   helper.addParams({ module: 'API', format: 'json', method }, 'get');
@@ -49,7 +59,17 @@ export function sendRequest<R>(
   // a hash change (tab switch, visitor profile) must not cancel it: Matomo never settles those
   // eslint-disable-next-line no-param-reassign
   helper.abortable = false;
-  return helper.send().then((answer) => {
+  const sent = helper.send();
+  const lost = new Promise<never>((resolve, reject) => {
+    if (helper.requestHandle) {
+      helper.requestHandle.fail((xhr) => {
+        if (xhr.status === 0) {
+          setTimeout(() => reject(xhr), lostAfterMs);
+        }
+      });
+    }
+  });
+  return Promise.race([sent, lost]).then((answer) => {
     const { result, message } = (answer || {}) as { result?: string; message?: string };
     if (result === 'error') {
       throw new Error(message || '');

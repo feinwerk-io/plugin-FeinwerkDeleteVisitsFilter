@@ -45,7 +45,8 @@ final class DeleteButton
                 return;
             }
             $fields = [];
-            foreach (['idSite', 'idVisit', 'siteName', 'serverDatePretty', 'serverTimePretty', 'visitIp'] as $name) {
+            // the time of the first action, as Matomo's entry of the visit names it
+            foreach (['idSite', 'idVisit', 'siteName', 'serverDatePrettyFirstAction', 'serverTimePrettyFirstAction', 'visitIp'] as $name) {
                 $fields[$name] = is_object($visit) && method_exists($visit, 'getColumn')
                     ? $visit->getColumn($name)
                     : null;
@@ -66,7 +67,8 @@ final class DeleteButton
     /**
      * The button of one visit, '' without a visit and website id. Every value is escaped.
      *
-     * @param array<string, mixed> $visit idSite, idVisit, siteName, serverDatePretty, serverTimePretty, visitIp
+     * @param array<string, mixed> $visit idSite, idVisit, siteName, serverDatePrettyFirstAction,
+     *                                    serverTimePrettyFirstAction, visitIp
      * @param callable(string, array=): string $translate
      */
     public static function html(array $visit, callable $translate): string
@@ -79,8 +81,8 @@ final class DeleteButton
         $label = $translate('FeinwerkDeleteVisitsFilter_VisitorLogDelete');
         $description = $translate('FeinwerkDeleteVisitsFilter_VisitorLogConfirmVisit', [
             (string) ($visit['siteName'] ?? ''),
-            (string) ($visit['serverDatePretty'] ?? ''),
-            (string) ($visit['serverTimePretty'] ?? ''),
+            (string) ($visit['serverDatePrettyFirstAction'] ?? ''),
+            (string) ($visit['serverTimePrettyFirstAction'] ?? ''),
             (string) ($visit['visitIp'] ?? ''),
         ]);
 
@@ -113,6 +115,7 @@ final class DeleteButton
             'not-found' => 'ErrorVisitNotFound',
             'cancelled' => 'ErrorJobCancelled',
             'request-failed' => 'RequestFailed',
+            'without-answer' => 'VisitorLogWithoutAnswer',
         ];
         $attributes = '';
         foreach ($keys as $attribute => $key) {

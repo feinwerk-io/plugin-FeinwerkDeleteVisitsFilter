@@ -6,7 +6,9 @@
     @validation="confirm()"
   >
     <div class="ui-confirm fwdvf-dialog fwdvf-confirm">
-      <h2>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmTitle') }}</h2>
+      <h2 id="fwdvf-confirm-title" tabindex="-1">
+        {{ translate('FeinwerkDeleteVisitsFilter_ConfirmTitle') }}
+      </h2>
       <ul>
         <li class="fwdvf-confirm-visits">
           {{ translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', shareText(total, visitsTotal)) }}
@@ -18,10 +20,17 @@
           <code class="fwdvf-code fwdvf-confirm-segment">{{ segment }}</code>
         </li>
       </ul>
-      <Alert v-if="wideText" severity="warning">{{ wideText }}</Alert>
+      <Alert v-if="warnings.length" severity="warning">
+        <p v-for="text in warnings" :key="text" class="fwdvf-warning">{{ text }}</p>
+      </Alert>
       <p>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmIrreversible') }}</p>
       <p>{{ translate('FeinwerkDeleteVisitsFilter_ConfirmStartedBefore') }}</p>
       <div v-if="needsTyping" class="fwdvf-confirm-typing">
+        <!-- Phones only: the list above is out of view while the number is typed. -->
+        <p class="fwdvf-confirm-again" aria-hidden="true">
+          {{ translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', shareText(total, visitsTotal)) }}
+          <br />{{ dateRangeText }}
+        </p>
         <label for="fwdvf-confirm-count">
           {{ translate('FeinwerkDeleteVisitsFilter_ConfirmTypeCount', formattedTotal) }}
         </label>
@@ -29,6 +38,7 @@
           id="fwdvf-confirm-count"
           v-model="typed"
           type="text"
+          inputmode="numeric"
           class="browser-default"
           autocomplete="off"
         />
@@ -60,14 +70,17 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
-import { defineComponent } from 'vue';
+import { defineComponent, PropType } from 'vue';
 import { Alert, MatomoDialog } from 'CoreHome';
 import { formatCount, shareText } from '../labels';
 import { requiresTypedConfirmation, typedCountMatches } from '../lib/confirm';
+import { isNarrow } from '../lib/scroll';
 
 export interface ConfirmData {
   typed: string;
   mismatch: boolean;
+  /** a phone: the dialog is higher than the screen */
+  narrow: boolean;
 }
 
 export default defineComponent({
@@ -75,7 +88,8 @@ export default defineComponent({
     modelValue: { type: Boolean, required: true },
     total: { type: Number, required: true },
     visitsTotal: { type: Number, required: true },
-    wideText: { type: String, required: true },
+    /** what the segment may match beside the intended visits */
+    warnings: { type: Array as PropType<string[]>, required: true },
     threshold: { type: Number, required: true },
     sitesText: { type: String, required: true },
     dateRangeText: { type: String, required: true },
@@ -84,20 +98,20 @@ export default defineComponent({
   emits: ['update:modelValue', 'confirm'],
   components: { Alert, MatomoDialog },
   data(): ConfirmData {
-    return { typed: '', mismatch: false };
+    return { typed: '', mismatch: false, narrow: false };
   },
   computed: {
     needsTyping(): boolean {
       return requiresTypedConfirmation(this.total, this.threshold);
     },
     // Read when the dialog opens (Matomo 5.2 and later): focus the typed-count input, else the
-    // cancel link, the last one in the footer.
+    // cancel link, the last one in the footer. On a phone the input would scroll the facts out of
+    // view, so the dialog starts at its title.
     dialogOptions(): { focusSelector: string } {
-      return {
-        focusSelector: this.needsTyping
-          ? '#fwdvf-confirm-count'
-          : '.modal.open .modal-footer a:last-child',
-      };
+      if (!this.needsTyping) {
+        return { focusSelector: '.modal.open .modal-footer a:last-child' };
+      }
+      return { focusSelector: this.narrow ? '#fwdvf-confirm-title' : '#fwdvf-confirm-count' };
     },
     formattedTotal(): string {
       return formatCount(this.total);
@@ -108,6 +122,7 @@ export default defineComponent({
       if (open) {
         this.typed = '';
         this.mismatch = false;
+        this.narrow = isNarrow();
       }
     },
   },

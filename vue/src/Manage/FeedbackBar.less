@@ -7,7 +7,19 @@
 // quiet grey support link with a help icon. The row never wraps. After a vote the thanks takes the place of question and thumbs. Plain CSS with Matomo's custom properties
 // and light fallbacks (no Matomo LESS variables: the 5.x line allows Matomo 5.1).
 
+/* Matomo's focus colour has about 3:1 on dark surfaces, this one more than 6:1 */
+[data-theme-mode="dark"] {
+    --fw-focus-ring: #8fc0f5;
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme-mode="auto"] {
+        --fw-focus-ring: #8fc0f5;
+    }
+}
+
 .fwdvf-feedback {
+    position: relative;
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -25,6 +37,49 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+// the short question, only in a very narrow row (is-narrow, FeedbackBar.vue)
+.fwdvf-feedback__short {
+    display: none;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.fwdvf-feedback.is-narrow:not(.is-voted) .fwdvf-feedback__short {
+    display: inline;
+}
+
+// there the whole question and the word "Support" stay for screen readers only
+.fwdvf-feedback.is-narrow .fwdvf-feedback__question,
+.fwdvf-feedback.is-narrow .fwdvf-feedback__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+// the icon alone is 14 px: 24 px for a finger, laid over the row, so it takes no room from the text beside it
+.fwdvf-feedback.is-narrow .fwdvf-feedback__support {
+    position: relative;
+}
+
+.fwdvf-feedback.is-narrow .fwdvf-feedback__support::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: 0;
+    bottom: -5px;
+    left: -10px;
+}
+
+// where the row is too short for both, the thumb beside it keeps its whole area
+.fwdvf-feedback.is-narrow .fwdvf-feedback__thumb {
+    position: relative;
+    z-index: 1;
 }
 
 .fwdvf-feedback__thumb {
@@ -55,9 +110,14 @@
     color: var(--theme-color-brand, #43a047);
 }
 
+/* not Matomo's turquoise button:focus after a click (2.5:1 with the grey icon) */
+.fwdvf-feedback .fwdvf-feedback__thumb:focus {
+    background: transparent;
+}
+
 .fwdvf-feedback__thumb:focus-visible,
 .fwdvf-feedback__support:focus-visible {
-    outline: 2px solid var(--theme-color-focus-ring, #0969da);
+    outline: 2px solid var(--fw-focus-ring, var(--theme-color-focus-ring, #0969da));
     outline-offset: 2px;
 }
 
@@ -102,4 +162,39 @@
 .fwdvf-feedback__support:hover,
 .fwdvf-feedback__support:focus-visible {
     color: var(--theme-color-link, #1976d2);
+}
+
+/* after a thumb down: the thanks ends with the link to the support, the one beside it goes */
+.fwdvf-feedback.has-write-link .fwdvf-feedback__support {
+    display: none;
+}
+
+/* the link is never cut, so its focus ring is not either */
+.fwdvf-feedback.has-write-link .fwdvf-feedback__thanks {
+    overflow: visible;
+}
+
+.fwdvf-feedback .fwdvf-feedback__write {
+    color: var(--theme-color-link, #1976d2);
+    text-decoration: underline;
+}
+
+.fwdvf-feedback__write:focus-visible {
+    outline: 2px solid var(--fw-focus-ring, var(--theme-color-focus-ring, #0969da));
+    outline-offset: 1px;
+}
+
+/* too narrow for both: the link alone, the words before it for screen readers; 24 px high for a finger */
+.fwdvf-feedback.has-write-link.is-narrow .fwdvf-feedback__lead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.fwdvf-feedback.has-write-link.is-narrow .fwdvf-feedback__write {
+    display: inline-block;
+    margin: -4px 0;
+    padding: 4px 0;
 }

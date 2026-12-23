@@ -1,33 +1,35 @@
 <template>
   <div class="fwdvf-running">
-    <!-- A finished deletion stays where it ran, one line each, until the user hides it. The -->
+    <!-- A finished deletion stays where it ran, outcome first, until the user hides it. The -->
     <!-- region is always there, so screen readers announce a line when it is added. -->
     <div class="fwdvf-results" aria-live="polite">
       <Alert v-for="job in results" :key="job.idjob" :severity="resultSeverity(job)">
         <div class="fwdvf-result">
           <span class="fwdvf-result-text">
-            {{ resultText(job) }}
-            <OpenInTime v-if="changesReports(job) && openReports" :open-reports="openReports" />
+            <strong>{{ outcomeText(job) }}</strong>
+            <span v-if="changesReports(job)">{{ reportsText(reportsByCronOnly) }}</span>
           </span>
-          <span class="fwdvf-result-actions">
-            <button
-              type="button"
-              class="btn btn-outline fwdvf-result-history"
-              @click="$emit('show-history', job.idjob)"
-            >
-              {{ translate('FeinwerkDeleteVisitsFilter_ResultShowInHistory') }}
-            </button>
-            <button
-              type="button"
-              class="fwdvf-result-dismiss"
-              :aria-label="translate('FeinwerkDeleteVisitsFilter_ResultDismiss')"
-              :title="translate('FeinwerkDeleteVisitsFilter_ResultDismiss')"
-              @click="dismiss(job.idjob)"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </span>
+          <button
+            type="button"
+            class="btn btn-outline fwdvf-result-history"
+            @click="$emit('show-history', job.idjob)"
+          >
+            {{ translate('FeinwerkDeleteVisitsFilter_ResultShowInHistory') }}
+          </button>
+          <button
+            type="button"
+            class="fwdvf-result-dismiss"
+            :aria-label="translate('FeinwerkDeleteVisitsFilter_ResultDismiss')"
+            :title="translate('FeinwerkDeleteVisitsFilter_ResultDismiss')"
+            @click="dismiss(job.idjob)"
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
         </div>
+      </Alert>
+      <!-- once for all results: it holds for every report they changed -->
+      <Alert v-if="openReports && results.some(changesReports)" severity="warning">
+        <OpenInTime :open-reports="openReports" />
       </Alert>
     </div>
     <ContentBlock
@@ -185,17 +187,11 @@ export default defineComponent({
     sitesText,
     dateRangeText,
     resultSeverity,
+    reportsText,
     changesReports(job: Job): boolean {
       return job.deleted_visits > 0
         && job.status !== 'failed'
         && reachesRawData(this.rawDataFirstDay, job.date_to);
-    },
-    /** The result, and when the reports show it once visits were deleted. */
-    resultText(job: Job): string {
-      const result = this.outcomeText(job);
-      return this.changesReports(job)
-        ? `${result} ${reportsText(this.reportsByCronOnly)}`
-        : result;
     },
     outcomeText(job: Job): string {
       if (job.status === 'done') {

@@ -137,18 +137,47 @@
         }
     }
 
-    // Fixed English texts with which Matomo's AjaxHelper rejects a request that never got an API answer
-    var TRANSPORT_ERRORS = ['Something went wrong', 'Request was possibly aborted', 'Rate Limit was exceed'];
-
     function errorText(error, t) {
         var text = error && error.message ? error.message : (typeof error === 'string' ? error : '');
-        if (!text || TRANSPORT_ERRORS.indexOf(text) !== -1) {
+        if (!text) {
             return t.requestFailed || text;
         }
         // Matomo's API sends its error messages HTML-encoded; they are shown as text
         return window.piwikHelper && typeof window.piwikHelper.htmlDecode === 'function'
             ? window.piwikHelper.htmlDecode(text)
             : text;
+    }
+
+    /**
+     * An API request with all parameters in the body. AjaxHelper stays silent for good on a request that lost its
+     * connection (status 0); it is given up after a second, when a page the user is leaving is gone. A request that
+     * Matomo itself ends (abort, on a change to another report) stays without an answer, its row is gone.
+     */
+    function request(Ajax, method, params) {
+        var helper = new Ajax();
+        helper.setFormat('json');
+        helper.addParams({ module: 'API', format: 'json', method: 'FeinwerkDeleteVisitsFilter.' + method }, 'get');
+        helper.addParams(params, 'post');
+        helper.useCallbackInCaseOfError();
+        helper.setErrorCallback(null);
+        return new Promise(function (resolve, reject) {
+            helper.send().then(function (answer) {
+                if (answer && answer.result === 'error') {
+                    reject(new Error(answer.message || ''));
+                    return;
+                }
+                resolve(answer);
+            }, reject);
+            if (helper.requestHandle) {
+                helper.requestHandle.fail(function (xhr) {
+                    if (xhr.status === 0 && xhr.statusText !== 'abort') {
+                        window.setTimeout(function () {
+                            reject(xhr);
+                        }, 1000);
+                    }
+                });
+            }
+        });
     }
 
     function notFoundText(t, button) {
@@ -196,15 +225,7 @@
         }
         var fast = tries > SLOW_TRIES;
         window.setTimeout(function () {
-            (fast ? ajax.post(
-                { module: 'API', method: 'FeinwerkDeleteVisitsFilter.processJobs', format: 'json' },
-                {},
-                { createErrorNotification: false }
-            ) : ajax.post(
-                { module: 'API', method: 'FeinwerkDeleteVisitsFilter.getJob', format: 'json' },
-                { idJob: idJob },
-                { createErrorNotification: false }
-            ).then(function (job) {
+            (fast ? request(ajax, 'processJobs', {}) : request(ajax, 'getJob', { idJob: idJob }).then(function (job) {
                 return { jobs: job && (job.status === 'queued' || job.status === 'running') ? [job] : [] };
             })).then(function (result) {
                 var active = (result && result.jobs) || [];
@@ -214,11 +235,7 @@
                         return null;
                     }
                 }
-                return ajax.post(
-                    { module: 'API', method: 'FeinwerkDeleteVisitsFilter.getJob', format: 'json' },
-                    { idJob: idJob },
-                    { createErrorNotification: false }
-                ).then(function (job) {
+                return request(ajax, 'getJob', { idJob: idJob }).then(function (job) {
                     finish(job, button, note, t);
                 });
             }).then(null, function () {
@@ -231,7 +248,7 @@
     function deleteVisit(button) {
         var t = texts();
         var ajax = window.CoreHome && window.CoreHome.AjaxHelper;
-        if (!ajax || typeof ajax.post !== 'function' || button.disabled) {
+        if (typeof ajax !== 'function' || button.disabled) {
             return; // one deletion per button, also after a double click on the dialog's button
         }
         button.disabled = true;
@@ -239,11 +256,7 @@
         if (oldError) {
             oldError.parentNode.removeChild(oldError);
         }
-        ajax.post(
-            { module: 'API', method: 'FeinwerkDeleteVisitsFilter.deleteVisit', format: 'json' },
-            { idSite: button.dataset.idsite, idVisit: button.dataset.idvisit },
-            { createErrorNotification: false }
-        ).then(function (job) {
+        request(ajax, 'deleteVisit', { idSite: button.dataset.idsite, idVisit: button.dataset.idvisit }).then(function (job) {
             if (job && (job.status === 'queued' || job.status === 'running')) {
                 var note = replaceButton(button, t.queuedShort || '');
                 notify(t.queued || '', 'info');
@@ -254,7 +267,10 @@
         }, function (error) {
             button.disabled = false;
             button.focus();
-            showRowError(button, fill(t.failed || '%1$s', errorText(error, t)));
+            // without an answer of the API (request() rejects with no Error then) nobody knows whether the visit is gone
+            showRowError(button, error instanceof Error
+                ? fill(t.failed || '%1$s', errorText(error, t))
+                : t.withoutAnswer || t.requestFailed || '');
         });
     }
 

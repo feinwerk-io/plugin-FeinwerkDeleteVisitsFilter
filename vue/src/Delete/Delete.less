@@ -354,18 +354,46 @@
     isolation: isolate;
   }
 
+  // The count, and for one website the link to its visits beside it.
+  .fwdvf-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin: 24px 0 12px;
+
+    h3 {
+      margin: 0;
+    }
+  }
+
+  // Nothing matches: the reason, then the way out.
+  .fwdvf-nomatch {
+    margin-top: 24px;
+
+    p {
+      margin: 0 0 8px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    // a long label wraps inside its button
+    .btn {
+      height: auto;
+      min-height: 36px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      line-height: 1.3;
+      white-space: normal;
+    }
+  }
+
   // The matches and the sample are two parts: the second heading keeps its distance from the notes above it.
   .fwdvf-preview h4 {
     margin: 24px 0 8px;
     font-size: 16px;
-  }
-
-  .fwdvf-warning {
-    margin: 0;
-
-    & + & {
-      margin-top: 8px;
-    }
   }
 
   .fwdvf-sample {
@@ -494,6 +522,16 @@
   }
 }
 
+// Several notes in one box, on the page and in the dialog.
+.fwdvf-preview .fwdvf-warning,
+.fwdvf-confirm .fwdvf-warning {
+  margin: 0;
+
+  + .fwdvf-warning {
+    margin-top: 8px;
+  }
+}
+
 // The dialog content is moved to <body> while open.
 .fwdvf-confirm {
   ul {
@@ -505,8 +543,25 @@
     overflow-wrap: anywhere;
   }
 
-  .fwdvf-confirm-visits {
+  // It takes the focus on phones, so that the dialog starts at its top; it is no control, so it shows no frame.
+  h2:focus {
+    outline: none;
+  }
+
+  .fwdvf-confirm-visits,
+  .fwdvf-confirm-again {
     font-weight: 600;
+  }
+
+  // On phones the list of facts scrolls out of view: count and days stand again at the field.
+  .fwdvf-confirm-again {
+    display: none;
+    flex-basis: 100%;
+    margin: 0;
+
+    @media (max-width: 600px) {
+      display: block;
+    }
   }
 
   .fwdvf-confirm-segment {
@@ -522,6 +577,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 12px;
+    margin-top: 12px;
 
     // the one instruction of the dialog: normal text colour, not materialize's grey label (2.4:1)
     label {

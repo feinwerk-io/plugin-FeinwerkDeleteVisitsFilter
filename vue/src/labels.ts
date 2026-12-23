@@ -12,7 +12,10 @@ import {
 import { formatLocalDateTime, parseUtc } from './lib/datetime';
 import { monthRuns } from './lib/months';
 import { displayRate } from './lib/progress';
-import { coversAll, shareOf, wideSites } from './lib/share';
+import {
+  coversAll, maskedAddress, shareOf, wideSites,
+} from './lib/share';
+import { matchedShortIp, namesIpv4 } from './lib/shortenedIps';
 import { SiteNames, summarizeSites } from './lib/sites';
 import {
   JobMessage, JobSource, JobStatus, PreviewSite,
@@ -125,6 +128,24 @@ export function wideText(sites: PreviewSite[]): string {
   return coversAll(wide)
     ? translate('FeinwerkDeleteVisitsFilter_WideSegmentAll', text)
     : translate('FeinwerkDeleteVisitsFilter_WideSegment', text);
+}
+
+/**
+ * What a shortened IP address in the segment stands for; '' when Matomo keeps them whole, or when
+ * the segment matches no visits of other addresses through it.
+ */
+export function maskedIpText(maskBytes: number, segment: string): string {
+  if (!maskBytes) {
+    return '';
+  }
+  if (maskBytes > 3) {
+    return translate('FeinwerkDeleteVisitsFilter_MaskedIpsAll');
+  }
+  const { example, addresses } = maskedAddress(maskBytes);
+  const address = namesIpv4(segment) ? matchedShortIp(segment, maskBytes) : example;
+  return address
+    ? translate('FeinwerkDeleteVisitsFilter_MaskedIps', address, formatCount(addresses))
+    : '';
 }
 
 export function dateRangeText(from: string, to: string): string {

@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.4.0
+
+- The tip on Feinwerk Tracking Spam Score below the admin page shows for 30 days after a deletion; then it makes room for the other tips. Before, it could stay for good.
+- The tips on paid Feinwerk plugins name the free trial with its price, where your Matomo can start one (with Feinwerk Connector 5.16.0 or newer).
+- When the connection to the server is lost, the page and the button in the Visits Log say so after about a second. Before, they waited without a message. If it happens while a deletion starts, the message asks you to look in the History first, because the deletion may have started all the same. The button in the Visits Log says likewise that the visit may be gone.
+- When nothing matches, the page gives one answer with the reason, also for days whose raw data Matomo has already deleted, and for an IP address a button that checks again with the address as Matomo stores it. The console names deleted raw data then, too, and `FeinwerkDeleteVisitsFilter.previewDeletion` returns `raw_data_limit` also when nothing matches.
+- When your Matomo shortens the IP addresses it stores, a warning at the matches and in the confirmation says that a shortened address can match other visitors too. Before, it was a small note below the matches.
+- The delete button in the Visits Log names a visit by the time of its first action, as Matomo's entry of the visit does. Before, it was the time of the last action.
+- When "Continue deletion" in the History gets no answer from the server, the message says that the deletion may go on all the same.
+- The result of a deletion starts with its outcome in bold; the note to open the changed reports in time stands on its own below it.
+- For one website the matches show the number once, in the heading, with the link to the Visits Log beside it.
+- When you have to type the number of visits to confirm a deletion on a phone, the dialog starts at its title, and the number and the days stand again at the field.
+- The feedback question below the admin page: a short question in a very narrow window, and after a vote with the keyboard the focus goes on to the support link. After a thumb down the thanks ends with the link to the contact form.
+- Dark mode: the frame around the element that has the keyboard focus is lighter and easier to see.
+
 ## 5.3.0
 
 - **Corrected reports for earlier deletions, one click per deletion:** if you deleted visits with a version before 5.2.1 and reports with a segment still show them, open the History, then the details of that deletion, and choose "Recalculate reports". Matomo calculates the days of that deletion again, as far as it still has the raw data of their week and month. Also on the console (`./console feinwerkdeletevisitsfilter:jobs --recalculate=12`) and in the API (`recalculateReports`).
