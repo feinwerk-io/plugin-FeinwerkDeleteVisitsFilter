@@ -14,7 +14,7 @@ use Piwik\Db;
 /**
  * Matomo's connection. Its adapter forgets the credentials once connected (Adapter::factory() calls resetConfig()), so
  * it cannot reconnect by itself: drop the whole database object, and the next Db::get() creates and connects a new
- * one from the config. core:archive does the same every two hours (CronArchive::disconnectDb(), Matomo 5.0 to 6).
+ * one from the config. core:archive does the same every two hours (CronArchive::disconnectDb()).
  */
 final class MatomoDatabaseConnection implements DatabaseConnection
 {

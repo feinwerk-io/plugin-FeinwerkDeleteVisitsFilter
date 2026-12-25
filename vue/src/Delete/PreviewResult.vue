@@ -12,6 +12,9 @@
         {{ translate('FeinwerkDeleteVisitsFilter_ViewInVisitorLog') }}
       </a>
     </div>
+    <p v-if="preview.fast" class="fwdvf-hint">
+      {{ quickCountText(preview) }} {{ translate('FeinwerkDeleteVisitsFilter_PreviewExactLater') }}
+    </p>
     <Alert v-if="preview.action_level" severity="info">
       {{ translate('FeinwerkDeleteVisitsFilter_ActionLevelHint') }}
     </Alert>
@@ -82,7 +85,7 @@
               <td class="fwdvf-num">{{ visit.actions }}</td>
               <td class="fwdvf-url" :title="visit.entry_url">{{ visit.entry_url }}</td>
               <td>{{ visit.referrer_name || '-' }}</td>
-              <td v-if="profileEnabled">
+              <td v-if="profileEnabled" class="fwdvf-profile">
                 <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
                 <a href="" @click.prevent="showProfile(visit)">
                   {{ translate('FeinwerkDeleteVisitsFilter_SampleProfile') }}
@@ -107,7 +110,7 @@
 import { defineComponent, PropType } from 'vue';
 import { Alert, Matomo, translate } from 'CoreHome';
 import {
-  formatCount, maskedIpText, matchesText, shareText, wideText,
+  formatCount, maskedIpText, matchesText, quickCountText, shareText, wideText,
 } from '../labels';
 import { rawDataEffects } from '../lib/rawData';
 import { visitorLogUrl } from '../lib/visitorLog';
@@ -164,6 +167,7 @@ export default defineComponent({
   methods: {
     formatCount,
     matchesText,
+    quickCountText,
     shareText,
     logUrl(idSite: number): string {
       return visitorLogUrl(idSite, this.dateFrom, this.dateTo, this.segment);

@@ -25,6 +25,9 @@ final class JobProgress
      */
     public bool $allReports = false;
 
+    /** How far the count before the deletion is; null when it is done or was not needed. */
+    public ?CountProgress $counting = null;
+
     /** Index into Job::$idSites of the website being processed. */
     public int $siteIndex = 0;
 
@@ -144,7 +147,7 @@ final class JobProgress
             'invalidated' => (object) $this->invalidated,
             'invalidated_done' => $this->invalidatedDone,
             'pending' => $this->pending,
-        ];
+        ] + ($this->counting === null ? [] : ['counting' => $this->counting->toArray()]);
     }
 
     public static function fromArray(array $data): self
@@ -163,6 +166,13 @@ final class JobProgress
                 'days' => array_values(array_map('strval', (array) ($pending['days'] ?? []))),
                 'until' => (string) ($pending['until'] ?? ''),
             ];
+        }
+        if (is_array($data['counting'] ?? null)) {
+            try {
+                $progress->counting = CountProgress::fromArray($data['counting']);
+            } catch (\InvalidArgumentException $e) {
+                // counted from the start again
+            }
         }
         foreach (($data['cursors'] ?? []) as $idSite => $cursor) {
             $progress->cursors[(int) $idSite] = Cursor::fromArray($cursor);

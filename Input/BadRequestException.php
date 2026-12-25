@@ -13,7 +13,7 @@ use Piwik\Http\HttpCodeException;
 
 /**
  * Invalid input to an API method: Matomo answers with HTTP 400 and the (translated) message. Own class instead of core's
- * BadRequestException, whose constructor drops the code on Matomo 5.0.0 (the answer would stay 200 there).
+ * BadRequestException, which cannot name the exception behind it.
  */
 final class BadRequestException extends \Exception implements HttpCodeException
 {

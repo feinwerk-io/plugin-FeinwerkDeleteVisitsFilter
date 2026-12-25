@@ -2,6 +2,7 @@
   <div class="fwdvf-preview fwdvf-nomatch">
     <Alert severity="info">
       <p><strong>{{ title }}</strong></p>
+      <p v-if="preview.fast">{{ quickCountText(preview) }}</p>
       <p v-if="rawDataText">{{ rawDataText }}</p>
       <p v-if="ipText">{{ ipText }}</p>
       <button
@@ -12,6 +13,15 @@
         @click="$emit('check-with', shortened.segment)"
       >
         {{ checkLabel }}
+      </button>
+      <button
+        v-if="preview.fast"
+        type="button"
+        class="btn btn-outline"
+        :disabled="checking"
+        @click="$emit('count-exactly')"
+      >
+        {{ translate('FeinwerkDeleteVisitsFilter_CountExactly') }}
       </button>
     </Alert>
   </div>
@@ -27,7 +37,7 @@
 
 import { defineComponent, PropType } from 'vue';
 import { Alert, translate } from 'CoreHome';
-import { formatCount } from '../labels';
+import { formatCount, quickCountText } from '../labels';
 import { rawDataEffects } from '../lib/rawData';
 import { maskedAddress } from '../lib/share';
 import { namesIpv4, ShortenedIps, shortenIps } from '../lib/shortenedIps';
@@ -42,7 +52,7 @@ export default defineComponent({
     segment: { type: String, required: true },
     checking: { type: Boolean, required: true },
   },
-  emits: ['check-with'],
+  emits: ['check-with', 'count-exactly'],
   components: { Alert },
   computed: {
     title(): string {
@@ -95,5 +105,6 @@ export default defineComponent({
         : translate('FeinwerkDeleteVisitsFilter_MaskedIpsCheck');
     },
   },
+  methods: { quickCountText },
 });
 </script>

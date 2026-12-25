@@ -31,9 +31,7 @@ class MatomoEnvironment
     public function ipMaskBytes(int $idSite): int
     {
         $config = new PrivacyConfig();
-        if (method_exists($config, 'setIdSite')) {
-            $config->setIdSite($idSite); // newer versions can keep this per website
-        }
+        $config->setIdSite($idSite);
 
         return $config->ipAnonymizerEnabled ? max(0, min(4, (int) $config->ipAddressMaskLength)) : 0;
     }

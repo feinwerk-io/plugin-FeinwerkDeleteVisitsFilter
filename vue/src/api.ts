@@ -10,7 +10,7 @@ import { isApiAnswer } from './lib/errors';
 import { jobsParams, sendRequest, storedSegmentsParams } from './lib/requests';
 import { StoredSegment } from './lib/segment';
 import {
-  Job, Preview, ProcessResult, Recalculation,
+  Job, PreviewStep, ProcessResult, Recalculation,
 } from './types';
 
 // abortable: false – a hash change (tab switch, visitor profile) must not cancel a request: Matomo
@@ -37,14 +37,16 @@ export function startErrorMessage(error: unknown): string {
     : translate('FeinwerkDeleteVisitsFilter_StartWithoutAnswer');
 }
 
-export function previewDeletion(
+export function previewStep(
   idSites: string,
   segment: string,
   dateFrom: string,
   dateTo: string,
-): Promise<Preview> {
-  return call<Preview>('previewDeletion', {
-    idSites, segment, dateFrom, dateTo, sampleSize: 20,
+  fast: boolean,
+  next: string,
+): Promise<PreviewStep> {
+  return call<PreviewStep>('previewDeletionInSteps', {
+    idSites, segment, dateFrom, dateTo, sampleSize: 20, fast: fast ? 1 : 0, next,
   });
 }
 
@@ -55,9 +57,10 @@ export function createJob(
   dateTo: string,
   batchSize: string,
   startedUpTo: string,
+  countedVisits: number,
 ): Promise<{ idjob: number }> {
   return call<{ idjob: number }>('createJob', {
-    idSites, segment, dateFrom, dateTo, batchSize, source: 'ui', startedUpTo,
+    idSites, segment, dateFrom, dateTo, batchSize, source: 'ui', startedUpTo, countedVisits,
   });
 }
 

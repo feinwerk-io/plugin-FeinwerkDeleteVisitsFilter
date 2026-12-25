@@ -207,7 +207,7 @@
           ) }}
         </h2>
         <p>{{ translate('FeinwerkDeleteVisitsFilter_RetryStartedBefore') }}</p>
-        <!-- The action first, Cancel last and focused (Matomo 5.1: the last footer link). -->
+        <!-- The action first, Cancel last and focused (focusSelector). -->
         <!-- role names the MatomoDialog button (yes/no), not an ARIA role. -->
         <!-- eslint-disable vuejs-accessibility/aria-role -->
         <input

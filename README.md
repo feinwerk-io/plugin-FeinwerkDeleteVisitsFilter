@@ -29,7 +29,7 @@ background until they are done.
   a single visit straight from Matomo's Visits Log, after a confirmation that names it.
 - **History:** every deletion with who started it, websites, segment, status, deleted visits and duration. "Use as
   template" starts a new deletion with the same settings, "Try again" continues a failed one.
-- **Console and API** for scripts and cron jobs, light and dark mode, English, German, French, Spanish and Italian.
+- **Console and API** for scripts and cron jobs, light and dark mode, 29 languages.
 
 **Works with Feinwerk Tracking Spam Score and Feinwerk Sentinel:** find the junk first. Tracking Spam Score finds spam
 networks and bot traffic, and Sentinel (free) alerts you when tracking breaks.
@@ -91,7 +91,8 @@ migrated. The previous console command `deletevisitsfilter:delete` keeps working
 3. **Segment**: a saved segment, the segment editor or plain text (switch between editor and text mode; text mode shows a syntax hint and a character counter).
 4. **Check matches** shows the number of matching visits and their share of all visits, for several websites also per
    website, for example "400 of 12,300 (3%)", a sample of visits (with the visitor profile) and a link to the visitor log. Nothing is deleted
-   yet. Notes appear when a segment matches at least half of a website's visits, when Matomo shortens the IP addresses
+   yet. On a large website the check counts in steps: the page shows how far it is and how many visits it has found, and
+   you can stop it. Notes appear when a segment matches at least half of a website's visits, when Matomo shortens the IP addresses
    your segment asks for, and when the date range reaches the days whose raw data it has already deleted.
 5. **Delete … visits** starts the deletion. From 10,000 visits on you must confirm by typing the number of visits.
    Only visits that had started when you checked the matches are deleted; visits that started later are kept.
@@ -163,7 +164,8 @@ website's time zone; errors in the input answer with HTTP 400 and name the param
 | Method | Purpose |
 |---|---|
 | `FeinwerkDeleteVisitsFilter.previewDeletion` | Check first: matches and all visits per website and in total, the time of the check and a sample of visits, nothing is deleted |
-| `FeinwerkDeleteVisitsFilter.createJob` | Queue a deletion of the matching visits that started up to `startedUpTo`, the `checked_at` of the check (default: now; later visits are kept); with `expectedVisits` nothing is queued when the number of matching visits differs from the one you checked, `dryRun=1` only counts |
+| `FeinwerkDeleteVisitsFilter.previewDeletionInSteps` | The same check in short calls, for large websites where one call would run into a time limit: call it again with the returned `next` until `done` is true |
+| `FeinwerkDeleteVisitsFilter.createJob` | Queue a deletion of the matching visits that started up to `startedUpTo`, the `checked_at` of the check (default: now; later visits are kept); with `expectedVisits` nothing is queued when the number of matching visits differs from the one you checked, `dryRun=1` only counts; on large websites pass the total of `previewDeletionInSteps` as `countedVisits` instead: it is taken over without counting again |
 | `FeinwerkDeleteVisitsFilter.processJobs` | Work on the queue for up to 15 seconds; returns the active deletions |
 | `FeinwerkDeleteVisitsFilter.getJob` / `getJobs` | One deletion / the history (filters `status`, `source`) |
 | `FeinwerkDeleteVisitsFilter.cancelJob` / `retryJob` | Stop a deletion / continue a failed one |

@@ -16,21 +16,14 @@ use Piwik\Db;
 
 class VisitSampler
 {
-    public function __construct(private VisitFinder $finder)
-    {
-    }
-
     /**
-     * The first $limit matching visits with the details shown in the preview.
+     * The details of these visits for the preview, in the order of their last action.
      *
+     * @param int[] $ids
      * @return list<array<string, mixed>>
      */
-    public function sample(int $idSite, string $segment, DateWindow $window, string $timezone, int $limit): array
+    public function details(int $idSite, array $ids, string $timezone): array
     {
-        if ($limit < 1) {
-            return [];
-        }
-        $ids = $this->finder->findIds($idSite, $segment, $window, $limit);
         if ($ids === []) {
             return [];
         }

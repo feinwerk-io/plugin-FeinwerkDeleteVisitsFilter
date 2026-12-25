@@ -22,6 +22,8 @@ use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\VisitDeleter;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\VisitFinder;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\VisitPurger;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\VisitSource;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Fast\EngineCopy;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Fast\FastCopy;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\EventDispatcher;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobRepository;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobStore;
@@ -42,4 +44,5 @@ return [
     RunnerLock::class => \Piwik\DI::autowire(MatomoRunnerLock::class),
     EventDispatcher::class => \Piwik\DI::autowire(MatomoEventDispatcher::class),
     DatabaseConnection::class => \Piwik\DI::autowire(MatomoDatabaseConnection::class),
+    FastCopy::class => \Piwik\DI::autowire(EngineCopy::class),
 ];

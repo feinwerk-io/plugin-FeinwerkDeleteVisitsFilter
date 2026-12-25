@@ -24,6 +24,7 @@
           :segment="segment.trim()"
           :checking="previewing"
           @check-with="checkWith($event)"
+          @count-exactly="checkMatches(false)"
         />
       </div>
       <PreviewResult
@@ -44,8 +45,31 @@
         <div v-if="problem" class="fwdvf-error fwdvf-actionbar-problem" role="alert">
           {{ problem }}
         </div>
+        <Progressbar
+          v-else-if="counting"
+          class="fwdvf-actionbar-progress"
+          :progress="counting.percent"
+          :label="countingText"
+        />
         <p v-else class="fwdvf-actionbar-summary" :title="actionSummary">{{ actionSummary }}</p>
         <div class="fwdvf-actionbar-buttons">
+          <!-- before the check button, which stays under the pointer that way -->
+          <button
+            v-if="counting"
+            type="button"
+            class="btn btn-outline"
+            @click="stopChecking()"
+          >
+            {{ translate('FeinwerkDeleteVisitsFilter_CancelJob') }}
+          </button>
+          <button
+            v-if="refused && !previewing"
+            type="button"
+            class="btn btn-outline"
+            @click="checkMatches(false)"
+          >
+            {{ translate('FeinwerkDeleteVisitsFilter_CountExactly') }}
+          </button>
           <!-- one button in both states, so it keeps the focus -->
           <div class="fwdvf-check">
             <button
@@ -57,7 +81,7 @@
             >
               {{ translate('FeinwerkDeleteVisitsFilter_CheckMatches') }}
             </button>
-            <ActivityIndicator :loading="previewing" />
+            <ActivityIndicator :loading="previewing && !counting && !(confirming && hasMatches)" />
           </div>
           <SaveButton
             v-if="hasMatches"
@@ -66,9 +90,9 @@
               'FeinwerkDeleteVisitsFilter_DeleteMatches',
               formatCount(currentPreview ? currentPreview.total : 0),
             )"
-            :saving="creating"
+            :saving="creating || confirming"
             :disabled="previewing"
-            @confirm="confirmOpen = true"
+            @confirm="askForConfirmation()"
           />
         </div>
       </div>
@@ -97,26 +121,27 @@
 
 import { defineComponent, nextTick, PropType } from 'vue';
 import {
-  ActivityIndicator, ContentBlock, translate,
+  ActivityIndicator, ContentBlock, Progressbar, translate,
 } from 'CoreHome';
 import { Field, SaveButton } from 'CorePluginsAdmin';
 import {
-  createJob, errorMessage, getJob, previewDeletion, startErrorMessage,
+  createJob, errorMessage, getJob, previewStep, startErrorMessage,
 } from '../api';
 import {
-  dateRangeText, formatCount, maskedIpText, matchesText, sitesText, wideText,
+  countingText, dateRangeText, formatCount, maskedIpText, matchesText, sitesText, wideText,
 } from '../labels';
+import { countInSteps } from '../lib/countLoop';
 import { DateSelection, rangeForPreset, rangeProblem } from '../lib/dateRange';
 import { isApiAnswer } from '../lib/errors';
 import { isValidBatchSize } from '../lib/jobs';
 import { scrollToMatches, scrollToRunning } from '../lib/scroll';
-import { isPreviewFresh, previewInputKey } from '../lib/previewGate';
+import { canConfirm, isPreviewFresh, previewInputKey } from '../lib/previewGate';
 import { hasEmptyCondition, isSegmentTooLong, SEGMENT_MAX_LENGTH } from '../lib/segment';
 import {
   allSiteIds, choiceFromIds, selectedSiteIds, SiteChoice, SiteNames, siteParam,
 } from '../lib/sites';
 import JobsStore from '../stores/Jobs.store';
-import { JobTemplate, Preview } from '../types';
+import { JobTemplate, Preview, PreviewStep } from '../types';
 import ConfirmDeleteDialog from './ConfirmDeleteDialog.vue';
 import DateRangeSelect from './DateRangeSelect.vue';
 import NoMatches from './NoMatches.vue';
@@ -131,12 +156,20 @@ export interface DeleteTabData {
   batchSize: string;
   attempted: boolean;
   previewing: boolean;
+  /** the exact count before the confirmation is running */
+  confirming: boolean;
   creating: boolean;
   confirmOpen: boolean;
   preview: Preview | null;
   /** Inputs the preview was made for; a preview for other inputs is not shown. */
   previewKey: string;
   error: string | null;
+  /** why the fast copy had no answer; counting exactly is offered then */
+  refused: string | null;
+  /** the running check; one with another number is over */
+  check: number;
+  /** how far a check is that takes more than one step */
+  counting: { percent: number; found: number } | null;
 }
 
 export default defineComponent({
@@ -146,6 +179,7 @@ export default defineComponent({
     confirmThreshold: { type: Number, required: true },
     defaultBatchSize: { type: Number, required: true },
     reportsByCronOnly: { type: Boolean, required: true },
+    fastCopy: { type: Boolean, required: true },
     template: { type: Object as PropType<JobTemplate | null>, default: null },
   },
   components: {
@@ -156,6 +190,7 @@ export default defineComponent({
     Field,
     NoMatches,
     PreviewResult,
+    Progressbar,
     SaveButton,
     SegmentInput,
     SitePicker,
@@ -168,11 +203,15 @@ export default defineComponent({
       batchSize: '',
       attempted: false,
       previewing: false,
+      confirming: false,
       creating: false,
       confirmOpen: false,
       preview: null,
       previewKey: '',
       error: null,
+      refused: null,
+      check: 0,
+      counting: null,
     };
   },
   computed: {
@@ -203,6 +242,9 @@ export default defineComponent({
     hasMatches(): boolean {
       return !!this.currentPreview && this.currentPreview.total > 0;
     },
+    confirmable(): boolean {
+      return canConfirm(this.preview, this.previewKey, this.inputKey);
+    },
     /**
      * What the action row's button acts on: the matches once counted, else the chosen websites
      * and days.
@@ -224,7 +266,15 @@ export default defineComponent({
     },
     /** Why the last click did nothing: incomplete input, or a request that failed. */
     problem(): string | null {
-      return this.attempted && this.inputError ? this.inputError : this.error;
+      if (this.attempted && this.inputError) {
+        return this.inputError;
+      }
+      return this.refused
+        ? `${this.refused} ${translate('FeinwerkDeleteVisitsFilter_CountExactlyHint')}`
+        : this.error;
+    },
+    countingText(): string {
+      return this.counting ? countingText(this.counting.percent, this.counting.found) : '';
     },
     /** What the segment may match beside the intended visits, once more in the confirmation. */
     confirmWarnings(): string[] {
@@ -266,6 +316,16 @@ export default defineComponent({
         this.applyTemplate(template);
       }
     },
+    /** What was asked is no longer what the form says. */
+    inputKey(): void {
+      this.refused = null;
+      if (this.previewing) {
+        this.stopChecking();
+      }
+    },
+  },
+  beforeUnmount() {
+    this.stopChecking();
   },
   methods: {
     formatCount,
@@ -276,34 +336,82 @@ export default defineComponent({
       this.segment = template.segment;
       this.preview = null;
       this.error = null;
+      this.refused = null;
       this.attempted = false;
     },
-    async checkMatches(): Promise<void> {
+    /**
+     * Asks for one step after the other: a large website takes longer than one request may run.
+     * fast: a fast copy of the raw data may answer, for trying out segments. confirming: the
+     * confirmation follows. Returns whether there is a new answer.
+     */
+    async checkMatches(fast = true, confirming = false): Promise<boolean> {
       this.attempted = true;
       if (this.inputError) {
         nextTick(() => this.keepFocus());
-        return;
+        return false;
       }
-      const key = this.inputKey;
+      this.stopChecking();
+      const { check, inputKey } = this;
+      const inputs = [
+        this.idSitesParam, this.segment.trim(), this.dates.from, this.dates.to,
+      ] as const;
       this.error = null;
+      this.refused = null;
       this.previewing = true;
+      this.confirming = confirming;
       try {
-        this.preview = await previewDeletion(
-          this.idSitesParam,
-          this.segment.trim(),
-          this.dates.from,
-          this.dates.to,
+        const answer = await countInSteps<PreviewStep>(
+          (next) => previewStep(...inputs, fast, next),
+          () => this.check === check,
+          (step) => {
+            this.counting = { percent: step.percent, found: step.total || 0 };
+          },
         );
-        this.previewKey = key;
-        nextTick(() => scrollToMatches());
+        if (!answer) {
+          return false;
+        }
+        this.refused = answer.refused;
+        if (answer.refused) {
+          return false;
+        }
+        this.preview = answer as Preview;
+        this.previewKey = inputKey;
+        if (!confirming) {
+          nextTick(() => scrollToMatches());
+        }
+        return true;
       } catch (e) {
-        // A failure for inputs that were changed in the meantime is stale.
-        if (key === this.inputKey) {
+        if (this.fastCopy && fast && !this.counting && !isApiAnswer(e)) {
+          // a quick count without an answer would get none again: the exact one takes short steps
+          this.refused = errorMessage(e);
+        } else {
           this.error = errorMessage(e);
         }
+        return false;
       } finally {
-        this.previewing = false;
-        nextTick(() => this.keepFocus());
+        if (this.check === check) {
+          this.stopChecking();
+        }
+      }
+    },
+    /** Ends the check, also one whose answer is on its way: it is not waited for. */
+    stopChecking(): void {
+      this.check += 1;
+      this.previewing = false;
+      this.confirming = false;
+      this.counting = null;
+      nextTick(() => this.keepFocus());
+    },
+    /** Only an exact count can be confirmed: it takes the place of a quick one first. */
+    async askForConfirmation(): Promise<void> {
+      if (this.hasMatches && !this.confirmable && !(await this.checkMatches(false, true))) {
+        return;
+      }
+      if (this.confirmable) {
+        // not over another tab that was opened while it counted
+        this.confirmOpen = (this.$el as HTMLElement).offsetParent !== null;
+      } else if (this.currentPreview && !this.hasMatches) {
+        nextTick(() => scrollToMatches());
       }
     },
     /** Checks again with a segment the page offers; the editor or text field takes it first. */
@@ -320,7 +428,7 @@ export default defineComponent({
       }
     },
     async startDeletion(): Promise<void> {
-      if (this.creating || !this.currentPreview) {
+      if (this.creating || !this.currentPreview || !this.confirmable) {
         return;
       }
       // The batch size is not part of the preview key and may have changed since.
@@ -338,6 +446,7 @@ export default defineComponent({
           this.dates.to,
           this.batchSize.trim(),
           this.currentPreview.checked_at,
+          this.currentPreview.total,
         );
         JobsStore.watch(idjob);
         JobsStore.run();

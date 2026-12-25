@@ -13,6 +13,7 @@
          reports-by-cron-only="{{ props.reportsByCronOnly|json_encode }}"
          open-reports="{{ props.openReports|json_encode|e('html_attr') }}"
          raw-data-first-day="{{ props.rawDataFirstDay|json_encode|e('html_attr') }}"
+         fast-copy="{{ props.fastCopy|json_encode }}"
          feedback="{{ props.feedback|json_encode|e('html_attr') }}"></div>
     {# Feinwerk promotion kit: rendered by Promo\PromoLine from translated texts and fixed URLs only #}
     {{ promoLine|raw }}

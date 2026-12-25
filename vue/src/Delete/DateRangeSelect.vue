@@ -17,7 +17,7 @@
       />
     </div>
     <p class="fwdvf-muted fwdvf-daterange-value">
-      {{ translate('FeinwerkDeleteVisitsFilter_DateRangeValue', modelValue.from, modelValue.to) }}.
+      {{ translate('FeinwerkDeleteVisitsFilter_DateRangeValue', modelValue.from, modelValue.to) }} ·
       {{ translate('FeinwerkDeleteVisitsFilter_DateRangeTimezoneHint') }}
     </p>
   </div>
