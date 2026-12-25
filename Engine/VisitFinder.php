@@ -24,22 +24,47 @@ class VisitFinder implements VisitSource
 {
     public const WINDOW_SIZE = 10000;
 
-    public function count(int $idSite, string $segment, DateWindow $window): int
+    public function __construct(private SegmentContext $context = new SegmentContext())
     {
-        [$where, $bind] = $this->where($idSite, $window, null, null, true);
-        $query = $this->segment($segment, $idSite, $window->fromUtc, $window->toUtcExclusive)
-            ->getSelectQuery('COUNT(DISTINCT log_visit.idvisit) AS cnt', 'log_visit', $where, $bind);
+    }
+
+    public function count(int $idSite, string $segment, DateWindow $window, ?Cursor $after = null, ?Cursor $until = null): int
+    {
+        $query = $this->query('COUNT(DISTINCT log_visit.idvisit) AS cnt', $segment, $idSite, $window, $after, $until);
 
         return (int) TransientDatabaseException::wrap(fn() => Db::fetchOne($query['sql'], $query['bind']));
     }
 
     /** All visits of the days, whatever the segment: how much of a website a segment covers. Index only. */
-    public function countAll(int $idSite, DateWindow $window): int
+    public function countAll(int $idSite, DateWindow $window, ?Cursor $after = null): int
     {
-        [$where, $bind] = $this->where($idSite, $window, null, null, false);
-        $sql = 'SELECT COUNT(*) FROM ' . Common::prefixTable('log_visit') . ' AS log_visit WHERE ' . $where;
+        [$sql, $bind] = $this->allVisitsQuery($idSite, $window, $after);
 
         return (int) TransientDatabaseException::wrap(fn() => Db::fetchOne($sql, $bind));
+    }
+
+    /**
+     * The question of countAll().
+     *
+     * @return array{0: string, 1: list<int|string>} SQL and its values
+     */
+    public function allVisitsQuery(int $idSite, DateWindow $window, ?Cursor $after = null): array
+    {
+        [$where, $bind] = $this->where($idSite, $window, $after, null, false);
+
+        return ['SELECT COUNT(*) AS cnt FROM ' . Common::prefixTable('log_visit') . ' AS log_visit WHERE ' . $where, $bind];
+    }
+
+    /**
+     * The ids of all matching visits as one question; an id can come more than once.
+     *
+     * @return array{0: string, 1: list<int|float|string>} SQL and its values
+     */
+    public function matchingIdsQuery(int $idSite, string $segment, DateWindow $window): array
+    {
+        $query = $this->query('log_visit.idvisit', $segment, $idSite, $window, null, null);
+
+        return [$query['sql'], array_values($query['bind'])];
     }
 
     /**
@@ -89,18 +114,8 @@ class VisitFinder implements VisitSource
 
     public function matches(int $idSite, string $segment, DateWindow $window, ?Cursor $after, ?Cursor $until): array
     {
-        [$where, $bind] = $this->where($idSite, $window, $after, $until, true);
-        // Matomo bounds its subqueries for negated action conditions with these dates (>= and <= on
-        // visit_last_action_time). [after.time, until.time] contains every visit of (after, until], so the result is
-        // unchanged, but each window no longer scans the whole date range.
-        $segmentFrom = $after !== null ? $after->time : $window->fromUtc;
-        $segmentTo = $until !== null ? $until->time : $window->toUtcExclusive;
-        $query = $this->segment($segment, $idSite, $segmentFrom, $segmentTo)->getSelectQuery(
-            'DISTINCT log_visit.idvisit, log_visit.visit_last_action_time, log_visit.visit_first_action_time',
-            'log_visit',
-            $where,
-            $bind
-        );
+        $select = 'DISTINCT log_visit.idvisit, log_visit.visit_last_action_time, log_visit.visit_first_action_time';
+        $query = $this->query($select, $segment, $idSite, $window, $after, $until);
         $rows = TransientDatabaseException::wrap(fn() => Db::fetchAll($query['sql'], $query['bind']));
 
         $visits = array_map(fn(array $row) => [
@@ -115,7 +130,7 @@ class VisitFinder implements VisitSource
     }
 
     /**
-     * First $limit matching visit ids in time order.
+     * First $limit matching visit ids in time order, window by window.
      *
      * @return int[]
      */
@@ -138,23 +153,61 @@ class VisitFinder implements VisitSource
     }
 
     /**
-     * True if the segment needs action- or conversion-level data.
+     * True if the segment needs action- or conversion-level data on any of the websites.
+     *
+     * @param array<int, DateWindow> $windows the days per website ID
      */
-    public function isActionLevel(int $idSite, string $segment, DateWindow $window): bool
+    public function isActionLevel(array $windows, string $segment): bool
     {
-        [$where, $bind] = $this->where($idSite, $window, null, null, false);
-        $query = $this->segment($segment, $idSite, $window->fromUtc, $window->toUtcExclusive)->getSelectQuery('log_visit.idvisit', 'log_visit', $where, $bind);
+        if (count($windows) > 1) {
+            try {
+                // what Matomo knows for all of them at once is the same on each (see MatomoSegmentChecker)
+                $window = reset($windows);
+                $idSites = array_keys($windows);
+                $query = $this->context->forSites($idSites, fn(): array => $this
+                    ->segment($segment, $idSites, $window->fromUtc, $window->toUtcExclusive)
+                    ->getSelectQuery('log_visit.idvisit', 'log_visit'));
 
-        return SegmentInspector::touchesActionTables($query['sql']);
+                return SegmentInspector::touchesActionTables($query['sql']);
+            } catch (\Exception $e) {
+                // a custom dimension: it can be one of visits here and one of pages there
+            }
+        }
+        foreach ($windows as $idSite => $window) {
+            if (SegmentInspector::touchesActionTables($this->matchingIdsQuery($idSite, $segment, $window)[0])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
+     * The question for the matching visits of (after, until].
+     *
+     * Matomo bounds its subqueries for negated action conditions with the dates of the segment (>= and <= on
+     * visit_last_action_time). [after.time, until.time] contains every visit of (after, until], so the result is that of
+     * the whole days, but a window does not scan them all.
+     *
+     * @return array{sql: string, bind: array}
+     */
+    private function query(string $select, string $definition, int $idSite, DateWindow $window, ?Cursor $after, ?Cursor $until): array
+    {
+        [$where, $bind] = $this->where($idSite, $window, $after, $until, true);
+
+        return $this->context->forSites([$idSite], fn(): array => $this
+            ->segment($definition, [$idSite], $after->time ?? $window->fromUtc, $until->time ?? $window->toUtcExclusive)
+            ->getSelectQuery($select, 'log_visit', $where, $bind));
+    }
+
+    /**
+     * @param int[] $idSites
      * @throws \InvalidArgumentException if Matomo would silently turn the definition into a different segment
      */
-    private function segment(string $definition, int $idSite, string $fromUtc, string $toUtc): Segment
+    private function segment(string $definition, array $idSites, string $fromUtc, string $toUtc): Segment
     {
         // Start/end dates let Matomo restrict its action lookups instead of building an unbounded subquery.
-        $segment = MatomoSegment::create($definition, [$idSite], Date::factory($fromUtc), Date::factory($toUtc));
+        $segment = MatomoSegment::create($definition, $idSites, Date::factory($fromUtc), Date::factory($toUtc));
 
         // E.g. "0" is falsy and becomes NO segment, which matches every visit. Never delete on that basis.
         if ($segment->isEmpty()) {

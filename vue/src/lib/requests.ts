@@ -39,10 +39,9 @@ export const LOST_AFTER_MS = 1000;
 
 /**
  * An API request whose parameters are all in the body: the length of a segment is not limited by
- * the URL then. AjaxHelper.post() is not used for it: before Matomo 5.9 it adds an empty segment to
- * the URL, and Matomo prefers that one to the segment in the body. Rejects with the API's message;
- * a request without an API answer rejects with something that is no Error. That includes a lost
- * connection (status 0), on which send() itself would stay silent for good.
+ * the URL then. Rejects with the API's message; a request without an API answer rejects with
+ * something that is no Error. That includes a lost connection (status 0), on which send() itself,
+ * and with it AjaxHelper.post(), would stay silent for good.
  */
 export function sendRequest<R>(
   helper: RequestHelper,

@@ -291,13 +291,8 @@
                 deleteVisit(button);
             }
         }, {
-            // Cancel gets the focus in every Matomo version (5.1 would focus the first button, the delete action)
-            onOpenEnd: function () {
-                var cancel = document.querySelector(DIALOG_FOCUS);
-                if (cancel) {
-                    cancel.focus();
-                }
-            },
+            // Cancel, so that a held Enter cannot delete
+            focusSelector: DIALOG_FOCUS,
             // the dialog is built anew for every click; do not keep closed ones in the page
             onCloseEnd: function () {
                 window.$(box).closest('.modal').remove();

@@ -35,6 +35,20 @@ final class DateWindow
         return new self($this->fromUtc, $this->toUtcExclusive, $utcDatetime);
     }
 
+    /** The part of these days before $utcDatetime, with all visits; null when they begin later. */
+    public function endingBy(string $utcDatetime): ?self
+    {
+        return $utcDatetime > $this->fromUtc ? new self($this->fromUtc, min($this->toUtcExclusive, $utcDatetime)) : null;
+    }
+
+    /** The first $days times 24 hours of these days, with the same visits; null when there are no more than that. */
+    public function firstDays(int $days): ?self
+    {
+        $end = gmdate('Y-m-d H:i:s', strtotime($this->fromUtc . ' UTC') + $days * 86400);
+
+        return $end < $this->toUtcExclusive ? new self($this->fromUtc, $end, $this->startedUpTo) : null;
+    }
+
     /**
      * @param string $fromDay  first local day, YYYY-MM-DD (inclusive)
      * @param string $toDay    last local day, YYYY-MM-DD (inclusive)

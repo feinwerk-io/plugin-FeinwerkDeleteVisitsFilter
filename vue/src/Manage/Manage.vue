@@ -44,6 +44,7 @@
       :confirm-threshold="confirmThreshold"
       :default-batch-size="defaultBatchSize"
       :reports-by-cron-only="reportsByCronOnly"
+      :fast-copy="fastCopy"
       :template="template"
     />
     <HistoryTab
@@ -100,6 +101,7 @@ export default defineComponent({
     reportsByCronOnly: { type: Boolean, required: true },
     openReports: { type: Object as PropType<OpenReports | null>, default: null },
     rawDataFirstDay: { type: String as PropType<string | null>, default: null },
+    fastCopy: { type: Boolean, required: true },
     feedback: {
       type: Object as PropType<FeedbackSettings>,
       default: () => ({ enabled: false, supportUrl: '', version: '' }),

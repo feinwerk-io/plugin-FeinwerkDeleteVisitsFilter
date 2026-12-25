@@ -32,9 +32,9 @@ export function rate(samples: ProgressSample[]): number | null {
   return (last.deleted - first.deleted) / seconds;
 }
 
-/** The rate as it is shown: one decimal below 10, else whole visits. */
-export function displayRate(perSecond: number): number {
-  return Number(perSecond.toFixed(perSecond < 10 ? 1 : 0));
+/** Decimals of the rate as it is shown: one below 10 visits a second, else whole visits. */
+export function rateDigits(perSecond: number): number {
+  return perSecond < 10 ? 1 : 0;
 }
 
 export function etaSeconds(

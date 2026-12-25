@@ -32,20 +32,16 @@ export const STALL_MS = 120000;
  * The last time a running job moved, as this page saw it (browser clock); key: see progressKey().
  */
 export interface ProgressMark {
-  key: string | null;
+  key: string;
   at: number;
 }
 
 /**
  * What changes while a running job works: deleted visits, steps, the website, and the heartbeat the
- * runner writes after every scanned window (a rare segment scans many windows without deleting).
- * null while the first count runs: it writes nothing until all websites are counted, so a long
- * count never looks stalled.
+ * runner writes after every step of the first count and after every scanned window (a rare segment
+ * scans many windows without deleting).
  */
-export function progressKey(job: Job): string | null {
-  if (job.estimated_visits === null) {
-    return null;
-  }
+export function progressKey(job: Job): string {
   return [job.deleted_visits, job.batches, job.site_index, job.heartbeat_at].join('|');
 }
 
@@ -270,7 +266,7 @@ export class JobsLoop {
       );
       const mark = this.state.progressAt[job.idjob];
       const key = progressKey(job);
-      progressAt[job.idjob] = mark && key !== null && mark.key === key ? mark : { key, at: now };
+      progressAt[job.idjob] = mark && mark.key === key ? mark : { key, at: now };
     });
     this.state.samples = samples;
     this.state.progressAt = progressAt;

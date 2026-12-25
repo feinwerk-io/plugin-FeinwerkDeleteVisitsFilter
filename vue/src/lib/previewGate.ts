@@ -21,3 +21,15 @@ export function previewInputKey(
 export function isPreviewFresh(previewKey: string, currentKey: string): boolean {
   return previewKey !== '' && previewKey === currentKey;
 }
+
+/**
+ * Whether a deletion can be confirmed with this preview: made for the current inputs, with matches
+ * and counted exactly. A quick count may miss visits that were changed since.
+ */
+export function canConfirm(
+  preview: { fast: boolean; total: number } | null,
+  previewKey: string,
+  currentKey: string,
+): boolean {
+  return !!preview && !preview.fast && preview.total > 0 && isPreviewFresh(previewKey, currentKey);
+}

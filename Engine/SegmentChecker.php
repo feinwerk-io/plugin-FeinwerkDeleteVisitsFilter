@@ -11,6 +11,9 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine;
 
 interface SegmentChecker
 {
-    /** Returns an error message if the segment cannot be used for the website, otherwise null. */
-    public function check(string $segment, int $idSite): ?string;
+    /**
+     * @param int[] $idSites
+     * @return array<int, string> an error message per website ID on which the segment cannot be used; empty: usable on all
+     */
+    public function check(string $segment, array $idSites): array;
 }

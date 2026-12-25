@@ -88,6 +88,8 @@ export interface RawDataLimit {
 export interface Preview {
   /** Time of the check (UTC): only visits that started up to it are counted and deleted. */
   checked_at: string;
+  /** A fast copy of the raw data answered: checked_at is the time of that copy. */
+  fast: boolean;
   total: number;
   visits_total: number;
   action_level: boolean;
@@ -97,6 +99,16 @@ export interface Preview {
   raw_data_limit: RawDataLimit | null;
   sites: PreviewSite[];
   sample: SampleVisit[];
+}
+
+/** An answer of a check in steps; the last one has the matches, or says why there are none. */
+export interface PreviewStep extends Partial<Preview> {
+  done: boolean;
+  next: string;
+  /** How much of the days is counted, 0 to 100. */
+  percent: number;
+  /** Why the fast copy could not answer: nothing was counted then. */
+  refused: string | null;
 }
 
 export interface Recalculation {

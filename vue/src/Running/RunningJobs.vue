@@ -81,8 +81,7 @@
       <div class="ui-confirm fwdvf-dialog">
         <h2>{{ translate('FeinwerkDeleteVisitsFilter_CancelJobConfirm') }}</h2>
         <!-- As in the delete and retry dialogs: the action first, the safe choice last -->
-        <!-- and focused (Matomo 5.1 focuses the last footer link, later versions the -->
-        <!-- focusSelector). -->
+        <!-- and focused (focusSelector). -->
         <!-- role names the MatomoDialog button (yes/no), not an ARIA role. -->
         <!-- eslint-disable vuejs-accessibility/aria-role -->
         <input

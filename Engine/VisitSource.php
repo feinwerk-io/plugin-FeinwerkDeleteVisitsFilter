@@ -11,7 +11,11 @@ namespace Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine;
 
 interface VisitSource
 {
-    public function count(int $idSite, string $segment, DateWindow $window): int;
+    /** Matching visits in ($after, $until]; null: from the start or up to the end of the days. */
+    public function count(int $idSite, string $segment, DateWindow $window, ?Cursor $after = null, ?Cursor $until = null): int;
+
+    /** All visits after $after, whatever the segment. */
+    public function countAll(int $idSite, DateWindow $window, ?Cursor $after = null): int;
 
     /**
      * The given visits that still exist on this website and started no later than $until (UTC): the visits of a batch

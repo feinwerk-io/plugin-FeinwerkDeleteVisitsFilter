@@ -8,10 +8,8 @@
 // Shared colours and the dark-mode mixin of the admin page, imported by every stylesheet that needs them.
 //
 // Matomo compiles the stylesheets of all plugins into one; a single LESS error puts its whole UI into safe mode.
-// Matomo's own LESS variables and mixins differ between versions (5.3 lacks .inDarkMode() and the focus-ring,
-// light-border and placeholder colours, 5.11 the placeholder colour), so the stylesheets reference none of them: the
-// colours are Matomo's CSS custom properties, with the light values of Matomo 5.14 as fallback for versions without
-// them.
+// Matomo's own LESS variables and mixins differ between versions, so the stylesheets reference none of them: the
+// colours are Matomo's CSS custom properties, with light values as fallback.
 // `lesscheck` (tests/dev-env.sh) compiles the stylesheets without Matomo's definitions.
 //
 // Import it with a plain `@import "…"`: Matomo rewrites only that form to its own paths, not `@import (reference)`.
@@ -41,8 +39,6 @@
 // The delete button: white text on it, in both modes (5.1:1).
 @fwdvf-danger-button: @fwdvf-danger;
 
-// Rules for Matomo's dark mode, chosen explicitly or following the system (same output as Matomo's .inDarkMode()).
-// Matomo versions without dark mode set no data-theme-mode, so the light look applies there.
 // Status pills (Manage.less): background and text, light and dark.
 @fwdvf-status-neutral-bg: #eee;
 @fwdvf-status-neutral-fg: #333;
@@ -65,6 +61,7 @@
 @fwdvf-status-warning-bg-dark: #4a3b12;
 @fwdvf-status-warning-fg-dark: #ffe49a;
 
+// Rules for Matomo's dark mode, chosen explicitly or following the system (same output as Matomo's .inDarkMode()).
 .fwdvf-dark(@rules) {
   [data-theme-mode="dark"]:root & {
     @rules();

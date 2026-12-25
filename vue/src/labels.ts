@@ -5,20 +5,20 @@
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 
-import { translate } from 'CoreHome';
+import { NumberFormatter, translate } from 'CoreHome';
 import {
   RANGE_FROM_MARK, RANGE_TO_MARK, RangePart, rangeParts,
 } from './lib/dateRange';
 import { formatLocalDateTime, parseUtc } from './lib/datetime';
 import { monthRuns } from './lib/months';
-import { displayRate } from './lib/progress';
+import { rateDigits } from './lib/progress';
 import {
   coversAll, maskedAddress, shareOf, wideSites,
 } from './lib/share';
 import { matchedShortIp, namesIpv4 } from './lib/shortenedIps';
 import { SiteNames, summarizeSites } from './lib/sites';
 import {
-  JobMessage, JobSource, JobStatus, PreviewSite,
+  JobMessage, JobSource, JobStatus, Preview, PreviewSite,
 } from './types';
 
 const STATUS_KEYS: Record<JobStatus, string> = {
@@ -46,22 +46,21 @@ export function sourceLabel(source: JobSource): string {
   return SOURCE_KEYS[source] ? translate(SOURCE_KEYS[source]) : source;
 }
 
-interface NumberFormatter {
-  formatNumber(value: number, maximumFractionDigits?: number): string;
-  formatPercent(value: number, maximumFractionDigits?: number): string;
-}
-
-/** Matomo's formatter, taken from window: CoreHome exports it only since Matomo 5.2. */
-function numberFormatter(): NumberFormatter {
-  return (window as unknown as { NumberFormatter: NumberFormatter }).NumberFormatter;
-}
-
 export function formatCount(value: number): string {
-  return numberFormatter().formatNumber(value, 0);
+  return NumberFormatter.formatNumber(value, 0);
 }
 
 export function formatPercent(percent: number): string {
-  return numberFormatter().formatPercent(percent, 0);
+  return NumberFormatter.formatPercent(percent, 0);
+}
+
+/** How far a check is, and what it found so far. */
+export function countingText(percent: number, found: number): string {
+  return translate(
+    'FeinwerkDeleteVisitsFilter_CountingProgress',
+    formatPercent(percent),
+    formatCount(found),
+  );
 }
 
 function sharePercent(count: number, all: number): string {
@@ -99,8 +98,7 @@ export function reportsText(byCronOnly: boolean): string {
 }
 
 export function formatRate(perSecond: number): string {
-  // rounded here: the formatter of Matomo 5.1 does not round
-  return numberFormatter().formatNumber(displayRate(perSecond), 1);
+  return NumberFormatter.formatNumber(perSecond, rateDigits(perSecond));
 }
 
 export function sitesText(ids: number[], names: SiteNames, allIds: number[]): string {
@@ -173,6 +171,13 @@ export function formatUtc(datetime: string | null): string {
   }
   const ms = parseUtc(datetime);
   return Number.isNaN(ms) ? datetime : formatLocalDateTime(ms);
+}
+
+/** The time of a quick count; '' when Matomo's own tables were counted, just now. */
+export function quickCountText(preview: Preview): string {
+  return preview.fast
+    ? translate('FeinwerkDeleteVisitsFilter_PreviewQuickCount', formatUtc(preview.checked_at))
+    : '';
 }
 
 export function messageText(message: JobMessage): string {

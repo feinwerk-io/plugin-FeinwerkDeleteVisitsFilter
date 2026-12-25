@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.5.0
+
+- **Requires Matomo 5.12 or newer.** On Matomo 5.1 to 5.11 version 5.4.0 stays installed and keeps working.
+- **Custom dimensions, please check earlier deletions:** with versions up to 5.4.0 a deletion started on the admin page could take too many visits when all of this came together: the segment had a condition "is not" or "does not contain" on a custom dimension; another website was selected in Matomo than the one you deleted from; and the dimension with this number is an action dimension on the website you deleted from, but a visit dimension on the selected one. Then visits that had the excluded value on one page and not on another were deleted as well. The number and the sample shown before deleting already included them. A deletion created on the console or through the API could be affected as well, if a page open in Matomo (this plugin's admin page or the Visits Log with the delete button) carried it on; then more visits were deleted than the number shown before. Deletions that ran on the console from start to end were not affected. Now the custom dimensions of the website you delete from always apply, and a segment is no longer refused because the selected website does not have the dimension.
+- "Check matches" works on very large websites, too: it counts in steps of a few seconds instead of one long request that ran into the time limit of the web server, shows how far it is and how many visits it has found, and can be stopped. A deletion started from the page begins without counting again.
+- Checking and deleting on hundreds of websites at once needs far less memory, for 500 websites about 60 MB instead of 230 MB.
+- 24 more languages: Basque, Bulgarian, Catalan, Chinese (simplified and traditional), Czech, Danish, Dutch, Finnish, Greek, Hungarian, Indonesian, Japanese, Korean, Norwegian (Bokmål and Nynorsk), Polish, Portuguese (Brazil and Portugal), Romanian, Swedish, Turkish, Ukrainian and Vietnamese.
+- Segments that depend on the time zone of the website, as some plugins add them, are right on the console and in the hourly background task, too.
+- API: the new method `previewDeletionInSteps` checks in short calls, for large websites; `createJob` takes its total as `countedVisits` and does not count again.
+- The status in the History and the link to the visitor profile on phones stay on one line in every language. On screens narrower than 1600 px the sample leaves more room for that link.
+- With `feedback = 0` the support link below the admin page is there again in browsers that had voted thumb down before.
+- Dark mode: the grey of the Feinwerk logo is easier to read.
+- German: the texts call the Visits Log "Besucher-Log", as Matomo 5 does.
+
 ## 5.4.0
 
 - The tip on Feinwerk Tracking Spam Score below the admin page shows for 30 days after a deletion; then it makes room for the other tips. Before, it could stay for good.

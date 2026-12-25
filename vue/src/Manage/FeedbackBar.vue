@@ -161,9 +161,12 @@ export default defineComponent({
       }
       return this.hasWriteLink ? this.tr('FeedbackThanksDown') : this.tr('FeedbackThanks');
     },
-    /** After a thumb down the thanks ends with the link to the support, not the one beside it. */
+    /**
+     * After a thumb down the thanks ends with the link to the support, not the one beside it.
+     * With the question switched off there is no thanks: an earlier vote changes nothing then.
+     */
     hasWriteLink(): boolean {
-      return this.vote === 'down' && this.feedback.supportUrl !== '';
+      return this.feedback.enabled && this.vote === 'down' && this.feedback.supportUrl !== '';
     },
   },
   mounted() {

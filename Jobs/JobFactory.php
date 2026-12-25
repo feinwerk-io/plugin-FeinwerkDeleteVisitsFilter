@@ -37,22 +37,31 @@ final class JobFactory
      */
     public function validate($idSites, $segment, $dateFrom, $dateTo): array
     {
-        $segment = SegmentDefinition::fromInput($segment);
-        $range = DateRange::fromInput($dateFrom, $dateTo, gmdate('Y-m-d', $this->clock->now()));
-        $ids = $this->resolveSites(SiteSelection::parse($idSites));
-
+        $input = $this->read($idSites, $segment, $dateFrom, $dateTo);
         $errors = [];
-        foreach ($ids as $idSite) {
-            $error = $this->segments->check($segment, $idSite);
-            if ($error !== null) {
-                $errors[] = sprintf('%s (%d): %s', $this->sites->name($idSite), $idSite, $error);
-            }
+        foreach ($this->segments->check($input['segment'], $input['idSites']) as $idSite => $error) {
+            $errors[] = sprintf('%s (%d): %s', $this->sites->name($idSite), $idSite, $error);
         }
         if ($errors !== []) {
             throw new InvalidInputException('FeinwerkDeleteVisitsFilter_ErrorSegmentInvalidForSites', [implode('; ', $errors)]);
         }
 
-        return ['idSites' => $ids, 'segment' => $segment, 'range' => $range];
+        return $input;
+    }
+
+    /**
+     * validate() without the check of the segment, which can take seconds for hundreds of websites: for the next steps of
+     * something that began with validate().
+     *
+     * @return array{idSites: int[], segment: string, range: DateRange}
+     * @throws InvalidInputException
+     */
+    public function read($idSites, $segment, $dateFrom, $dateTo): array
+    {
+        $segment = SegmentDefinition::fromInput($segment);
+        $range = DateRange::fromInput($dateFrom, $dateTo, gmdate('Y-m-d', $this->clock->now()));
+
+        return ['idSites' => $this->resolveSites(SiteSelection::parse($idSites)), 'segment' => $segment, 'range' => $range];
     }
 
     /**

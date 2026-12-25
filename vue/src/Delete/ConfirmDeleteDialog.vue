@@ -46,9 +46,8 @@
           {{ translate('FeinwerkDeleteVisitsFilter_ConfirmTypeMismatch') }}
         </p>
       </div>
-      <!-- Matomo's order: the action first, Cancel last. Matomo 5.1 focuses the last -->
-      <!-- footer link (no focusSelector before 5.2), later versions the one dialogOptions -->
-      <!-- names: Cancel either way, so a held Enter cannot confirm. -->
+      <!-- Matomo's order: the action first, Cancel last. The focus is never on the action -->
+      <!-- (dialogOptions), so a held Enter cannot confirm. -->
       <!-- role names the MatomoDialog button (yes/no/validation), not an ARIA role. -->
       <!-- eslint-disable vuejs-accessibility/aria-role -->
       <input
@@ -104,8 +103,8 @@ export default defineComponent({
     needsTyping(): boolean {
       return requiresTypedConfirmation(this.total, this.threshold);
     },
-    // Read when the dialog opens (Matomo 5.2 and later): focus the typed-count input, else the
-    // cancel link, the last one in the footer. On a phone the input would scroll the facts out of
+    // Read when the dialog opens: focus the typed-count input, else the cancel link, the last one
+    // in the footer. On a phone the input would scroll the facts out of
     // view, so the dialog starts at its title.
     dialogOptions(): { focusSelector: string } {
       if (!this.needsTyping) {

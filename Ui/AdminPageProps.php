@@ -13,6 +13,7 @@ use Piwik\Common;
 use Piwik\Container\StaticContainer;
 use Piwik\Plugin\Manager as PluginManager;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Engine\MatomoEnvironment;
+use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Fast\FastCopy;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Feedback\PluginFeedback;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\Job;
 use Piwik\Plugins\FeinwerkDeleteVisitsFilter\Jobs\JobRepository;
@@ -28,12 +29,12 @@ class AdminPageProps
     /** From this many matching visits the confirmation asks to type the number. */
     public const CONFIRM_THRESHOLD = 10000;
 
-    public function __construct(private JobRepository $jobs, private MatomoEnvironment $matomo)
+    public function __construct(private JobRepository $jobs, private MatomoEnvironment $matomo, private FastCopy $fastCopy)
     {
     }
 
     /**
-     * @return array{initialSiteId: int, siteNames: object, activeJobs: list<array>, confirmThreshold: int, backgroundBudget: int, defaultBatchSize: int, reportsByCronOnly: bool, openReports: array{days: int, cron: bool}|null, rawDataFirstDay: string|null, feedback: array{enabled: bool, supportUrl: string, version: string}}
+     * @return array{initialSiteId: int, siteNames: object, activeJobs: list<array>, confirmThreshold: int, backgroundBudget: int, defaultBatchSize: int, reportsByCronOnly: bool, openReports: array{days: int, cron: bool}|null, rawDataFirstDay: string|null, fastCopy: bool, feedback: array{enabled: bool, supportUrl: string, version: string}}
      */
     public function build(int $requestedIdSite): array
     {
@@ -58,6 +59,8 @@ class AdminPageProps
             'reportsByCronOnly' => $this->matomo->reportsByCronOnly(),
             'openReports' => $this->matomo->openReports(),
             'rawDataFirstDay' => $this->matomo->rawDataFirstDay(),
+            // whether a check can fail that the exact count would not
+            'fastCopy' => $this->fastCopy->present(),
             'feedback' => self::feedback(),
         ];
     }

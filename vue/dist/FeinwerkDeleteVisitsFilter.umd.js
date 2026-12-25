@@ -153,7 +153,7 @@ if (typeof window !== 'undefined') {
 // EXTERNAL MODULE: external {"commonjs":"vue","commonjs2":"vue","root":"Vue"}
 var external_commonjs_vue_commonjs2_vue_root_Vue_ = __webpack_require__("8bbf");
 
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/Manage.vue?vue&type=template&id=19cf5a39
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/Manage.vue?vue&type=template&id=e3fea162
 
 const _hoisted_1 = {
   class: "fwdvf-manage"
@@ -211,8 +211,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "confirm-threshold": _ctx.confirmThreshold,
     "default-batch-size": _ctx.defaultBatchSize,
     "reports-by-cron-only": _ctx.reportsByCronOnly,
+    "fast-copy": _ctx.fastCopy,
     template: _ctx.template
-  }, null, 8, ["initial-site-id", "site-names", "confirm-threshold", "default-batch-size", "reports-by-cron-only", "template"]), [[external_commonjs_vue_commonjs2_vue_root_Vue_["vShow"], _ctx.tab === 'delete']]), _ctx.tab === 'history' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_HistoryTab, {
+  }, null, 8, ["initial-site-id", "site-names", "confirm-threshold", "default-batch-size", "reports-by-cron-only", "fast-copy", "template"]), [[external_commonjs_vue_commonjs2_vue_root_Vue_["vShow"], _ctx.tab === 'delete']]), _ctx.tab === 'history' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_HistoryTab, {
     key: 0,
     id: "fwdvf-panel-history",
     role: "tabpanel",
@@ -227,20 +228,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     feedback: _ctx.feedback
   }, null, 8, ["question", "feedback"])]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/Manage.vue?vue&type=template&id=19cf5a39
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/Manage.vue?vue&type=template&id=e3fea162
 
 // EXTERNAL MODULE: external "CoreHome"
 var external_CoreHome_ = __webpack_require__("19dc");
 
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DeleteTab.vue?vue&type=template&id=4493cde8
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DeleteTab.vue?vue&type=template&id=38b8677d
 
-const DeleteTabvue_type_template_id_4493cde8_hoisted_1 = {
+const DeleteTabvue_type_template_id_38b8677d_hoisted_1 = {
   class: "fwdvf-delete"
 };
-const DeleteTabvue_type_template_id_4493cde8_hoisted_2 = {
+const DeleteTabvue_type_template_id_38b8677d_hoisted_2 = {
   class: "fwdvf-advanced"
 };
-const DeleteTabvue_type_template_id_4493cde8_hoisted_3 = {
+const DeleteTabvue_type_template_id_38b8677d_hoisted_3 = {
   "aria-live": "polite"
 };
 const _hoisted_4 = {
@@ -259,18 +260,19 @@ const _hoisted_8 = {
   class: "fwdvf-check"
 };
 const _hoisted_9 = ["disabled"];
-function DeleteTabvue_type_template_id_4493cde8_render(_ctx, _cache, $props, $setup, $data, $options) {
+function DeleteTabvue_type_template_id_38b8677d_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_SitePicker = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("SitePicker");
   const _component_DateRangeSelect = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("DateRangeSelect");
   const _component_SegmentInput = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("SegmentInput");
   const _component_Field = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Field");
   const _component_NoMatches = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("NoMatches");
   const _component_PreviewResult = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("PreviewResult");
+  const _component_Progressbar = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Progressbar");
   const _component_ActivityIndicator = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("ActivityIndicator");
   const _component_SaveButton = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("SaveButton");
   const _component_ContentBlock = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("ContentBlock");
   const _component_ConfirmDeleteDialog = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("ConfirmDeleteDialog");
-  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", DeleteTabvue_type_template_id_4493cde8_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_ContentBlock, {
+  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", DeleteTabvue_type_template_id_38b8677d_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_ContentBlock, {
     "content-title": _ctx.translate('FeinwerkDeleteVisitsFilter_DeleteTitle')
   }, {
     default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_SitePicker, {
@@ -285,21 +287,22 @@ function DeleteTabvue_type_template_id_4493cde8_render(_ctx, _cache, $props, $se
       "onUpdate:modelValue": _cache[2] || (_cache[2] = $event => _ctx.segment = $event),
       "id-site": _ctx.segmentSiteId,
       "all-sites": _ctx.sites.mode === 'all'
-    }, null, 8, ["modelValue", "id-site", "all-sites"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("details", DeleteTabvue_type_template_id_4493cde8_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("summary", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_Advanced')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+    }, null, 8, ["modelValue", "id-site", "all-sites"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("details", DeleteTabvue_type_template_id_38b8677d_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("summary", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_Advanced')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
       modelValue: _ctx.batchSize,
       "onUpdate:modelValue": _cache[3] || (_cache[3] = $event => _ctx.batchSize = $event),
       uicontrol: "text",
       name: "fwdvf-batch-size",
       title: _ctx.translate('FeinwerkDeleteVisitsFilter_BatchSize'),
       "inline-help": _ctx.batchSizeHelp
-    }, null, 8, ["modelValue", "title", "inline-help"])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", DeleteTabvue_type_template_id_4493cde8_hoisted_3, [_ctx.currentPreview && !_ctx.hasMatches ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_NoMatches, {
+    }, null, 8, ["modelValue", "title", "inline-help"])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", DeleteTabvue_type_template_id_38b8677d_hoisted_3, [_ctx.currentPreview && !_ctx.hasMatches ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_NoMatches, {
       key: 0,
       preview: _ctx.currentPreview,
       "date-from": _ctx.dates.from,
       "date-to": _ctx.dates.to,
       segment: _ctx.segment.trim(),
       checking: _ctx.previewing,
-      onCheckWith: _cache[4] || (_cache[4] = $event => _ctx.checkWith($event))
+      onCheckWith: _cache[4] || (_cache[4] = $event => _ctx.checkWith($event)),
+      onCountExactly: _cache[5] || (_cache[5] = $event => _ctx.checkMatches(false))
     }, null, 8, ["preview", "date-from", "date-to", "segment", "checking"])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]), _ctx.currentPreview && _ctx.hasMatches ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_PreviewResult, {
       key: 0,
       preview: _ctx.currentPreview,
@@ -307,30 +310,45 @@ function DeleteTabvue_type_template_id_4493cde8_render(_ctx, _cache, $props, $se
       "date-to": _ctx.dates.to,
       segment: _ctx.segment.trim(),
       "reports-by-cron-only": _ctx.reportsByCronOnly
-    }, null, 8, ["preview", "date-from", "date-to", "segment", "reports-by-cron-only"])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_4, [_ctx.problem ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", _hoisted_5, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.problem), 1)) : (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", {
+    }, null, 8, ["preview", "date-from", "date-to", "segment", "reports-by-cron-only"])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_4, [_ctx.problem ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", _hoisted_5, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.problem), 1)) : _ctx.counting ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Progressbar, {
       key: 1,
+      class: "fwdvf-actionbar-progress",
+      progress: _ctx.counting.percent,
+      label: _ctx.countingText
+    }, null, 8, ["progress", "label"])) : (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", {
+      key: 2,
       class: "fwdvf-actionbar-summary",
       title: _ctx.actionSummary
-    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.actionSummary), 9, _hoisted_6)), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_7, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_8, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.actionSummary), 9, _hoisted_6)), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_7, [_ctx.counting ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("button", {
+      key: 0,
+      type: "button",
+      class: "btn btn-outline",
+      onClick: _cache[6] || (_cache[6] = $event => _ctx.stopChecking())
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CancelJob')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.refused && !_ctx.previewing ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("button", {
+      key: 1,
+      type: "button",
+      class: "btn btn-outline",
+      onClick: _cache[7] || (_cache[7] = $event => _ctx.checkMatches(false))
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CountExactly')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_8, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
       ref: "check",
       type: "button",
       class: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["normalizeClass"])(_ctx.hasMatches ? 'btn btn-outline' : 'btn fwci-primary'),
       disabled: _ctx.previewing,
-      onClick: _cache[5] || (_cache[5] = $event => _ctx.checkMatches())
+      onClick: _cache[8] || (_cache[8] = $event => _ctx.checkMatches())
     }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CheckMatches')), 11, _hoisted_9), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_ActivityIndicator, {
-      loading: _ctx.previewing
+      loading: _ctx.previewing && !_ctx.counting && !(_ctx.confirming && _ctx.hasMatches)
     }, null, 8, ["loading"])]), _ctx.hasMatches ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_SaveButton, {
-      key: 0,
+      key: 2,
       class: "fwdvf-delete-button",
       value: _ctx.translate('FeinwerkDeleteVisitsFilter_DeleteMatches', _ctx.formatCount(_ctx.currentPreview ? _ctx.currentPreview.total : 0)),
-      saving: _ctx.creating,
+      saving: _ctx.creating || _ctx.confirming,
       disabled: _ctx.previewing,
-      onConfirm: _cache[6] || (_cache[6] = $event => _ctx.confirmOpen = true)
+      onConfirm: _cache[9] || (_cache[9] = $event => _ctx.askForConfirmation())
     }, null, 8, ["value", "saving", "disabled"])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)])])]),
     _: 1
   }, 8, ["content-title"]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_ConfirmDeleteDialog, {
     modelValue: _ctx.confirmOpen,
-    "onUpdate:modelValue": _cache[7] || (_cache[7] = $event => _ctx.confirmOpen = $event),
+    "onUpdate:modelValue": _cache[10] || (_cache[10] = $event => _ctx.confirmOpen = $event),
     total: _ctx.currentPreview ? _ctx.currentPreview.total : 0,
     "visits-total": _ctx.currentPreview ? _ctx.currentPreview.visits_total : 0,
     warnings: _ctx.confirmWarnings,
@@ -338,10 +356,10 @@ function DeleteTabvue_type_template_id_4493cde8_render(_ctx, _cache, $props, $se
     "sites-text": _ctx.selectedSitesText,
     "date-range-text": _ctx.dateRangeText(_ctx.dates.from, _ctx.dates.to),
     segment: _ctx.segment.trim(),
-    onConfirm: _cache[8] || (_cache[8] = $event => _ctx.startDeletion())
+    onConfirm: _cache[11] || (_cache[11] = $event => _ctx.startDeletion())
   }, null, 8, ["modelValue", "total", "visits-total", "warnings", "threshold", "sites-text", "date-range-text", "segment"])]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DeleteTab.vue?vue&type=template&id=4493cde8
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DeleteTab.vue?vue&type=template&id=38b8677d
 
 // EXTERNAL MODULE: external "CorePluginsAdmin"
 var external_CorePluginsAdmin_ = __webpack_require__("a5a2");
@@ -395,10 +413,9 @@ function storedSegmentsParams(idSite) {
 const LOST_AFTER_MS = 1000;
 /**
  * An API request whose parameters are all in the body: the length of a segment is not limited by
- * the URL then. AjaxHelper.post() is not used for it: before Matomo 5.9 it adds an empty segment to
- * the URL, and Matomo prefers that one to the segment in the body. Rejects with the API's message;
- * a request without an API answer rejects with something that is no Error. That includes a lost
- * connection (status 0), on which send() itself would stay silent for good.
+ * the URL then. Rejects with the API's message; a request without an API answer rejects with
+ * something that is no Error. That includes a lost connection (status 0), on which send() itself,
+ * and with it AjaxHelper.post(), would stay silent for good.
  */
 function sendRequest(helper, method, postParams, lostAfterMs = LOST_AFTER_MS) {
   helper.setFormat('json');
@@ -464,16 +481,18 @@ function errorMessage(error) {
 function startErrorMessage(error) {
   return isApiAnswer(error) ? errorMessage(error) : Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_StartWithoutAnswer');
 }
-function previewDeletion(idSites, segment, dateFrom, dateTo) {
-  return call('previewDeletion', {
+function previewStep(idSites, segment, dateFrom, dateTo, fast, next) {
+  return call('previewDeletionInSteps', {
     idSites,
     segment,
     dateFrom,
     dateTo,
-    sampleSize: 20
+    sampleSize: 20,
+    fast: fast ? 1 : 0,
+    next
   });
 }
-function createJob(idSites, segment, dateFrom, dateTo, batchSize, startedUpTo) {
+function createJob(idSites, segment, dateFrom, dateTo, batchSize, startedUpTo, countedVisits) {
   return call('createJob', {
     idSites,
     segment,
@@ -481,7 +500,8 @@ function createJob(idSites, segment, dateFrom, dateTo, batchSize, startedUpTo) {
     dateTo,
     batchSize,
     source: 'ui',
-    startedUpTo
+    startedUpTo,
+    countedVisits
   });
 }
 function processJobs() {
@@ -685,7 +705,7 @@ function formatLocalDateTime(ms) {
  * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
  */
 /** The month after a month (YYYY-MM). */
-function next(month) {
+function months_next(month) {
   const [year, number] = month.split('-').map(Number);
   return number === 12 ? `${year + 1}-01` : `${year}-${String(number + 1).padStart(2, '0')}`;
 }
@@ -694,7 +714,7 @@ function monthRuns(months) {
   const runs = [];
   months.forEach(month => {
     const last = runs[runs.length - 1];
-    if (last && next(last[1]) === month) {
+    if (last && months_next(last[1]) === month) {
       last[1] = month;
     } else {
       runs.push([month, month]);
@@ -728,9 +748,9 @@ function rate(samples) {
   }
   return (last.deleted - first.deleted) / seconds;
 }
-/** The rate as it is shown: one decimal below 10, else whole visits. */
-function displayRate(perSecond) {
-  return Number(perSecond.toFixed(perSecond < 10 ? 1 : 0));
+/** Decimals of the rate as it is shown: one below 10 visits a second, else whole visits. */
+function rateDigits(perSecond) {
+  return perSecond < 10 ? 1 : 0;
 }
 function etaSeconds(deleted, estimated, visitsPerSecond) {
   if (!estimated || !visitsPerSecond) {
@@ -1050,15 +1070,15 @@ function statusLabel(status) {
 function sourceLabel(source) {
   return SOURCE_KEYS[source] ? Object(external_CoreHome_["translate"])(SOURCE_KEYS[source]) : source;
 }
-/** Matomo's formatter, taken from window: CoreHome exports it only since Matomo 5.2. */
-function numberFormatter() {
-  return window.NumberFormatter;
-}
 function formatCount(value) {
-  return numberFormatter().formatNumber(value, 0);
+  return external_CoreHome_["NumberFormatter"].formatNumber(value, 0);
 }
 function formatPercent(percent) {
-  return numberFormatter().formatPercent(percent, 0);
+  return external_CoreHome_["NumberFormatter"].formatPercent(percent, 0);
+}
+/** How far a check is, and what it found so far. */
+function countingText(percent, found) {
+  return Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_CountingProgress', formatPercent(percent), formatCount(found));
 }
 function sharePercent(count, all) {
   const {
@@ -1081,8 +1101,7 @@ function reportsText(byCronOnly) {
   return byCronOnly ? Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_ReportsAfterArchiving') : Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_ReportsWhenOpened');
 }
 function formatRate(perSecond) {
-  // rounded here: the formatter of Matomo 5.1 does not round
-  return numberFormatter().formatNumber(displayRate(perSecond), 1);
+  return external_CoreHome_["NumberFormatter"].formatNumber(perSecond, rateDigits(perSecond));
 }
 function sitesText(ids, names, allIds) {
   const summary = summarizeSites(ids, names, allIds);
@@ -1142,8 +1161,66 @@ function formatUtc(datetime) {
   const ms = parseUtc(datetime);
   return Number.isNaN(ms) ? datetime : formatLocalDateTime(ms);
 }
+/** The time of a quick count; '' when Matomo's own tables were counted, just now. */
+function quickCountText(preview) {
+  return preview.fast ? Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_PreviewQuickCount', formatUtc(preview.checked_at)) : '';
+}
 function messageText(message) {
   return Object(external_CoreHome_["translate"])(message.key, ...message.params.map(param => `${param}`));
+}
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/lib/countLoop.ts
+/*!
+ * Matomo - free/libre analytics platform
+ *
+ * @link    https://matomo.org
+ * @license https://www.gnu.org/licenses/gpl-3.0.html GPL v3 or later
+ */
+
+/** Pauses before a step without an answer is asked for again. */
+const RETRY_AFTER_MS = [1000, 4000];
+function pause(ms) {
+  return new Promise(resolve => {
+    setTimeout(resolve, ms);
+  });
+}
+/**
+ * Asks for the steps of a count one after the other and returns the last answer; null when it is no
+ * longer wanted. A step that got no answer (connection, web server) is asked for again: it changes
+ * nothing on the server, and a count of many minutes would be lost with it. The first one is not:
+ * then nothing is lost, and the user learns at once that something is wrong.
+ */
+async function countInSteps(ask, wanted, onProgress, wait = pause) {
+  let next = '';
+  let failures = 0;
+  for (;;) {
+    try {
+      // one step needs the answer of the one before
+      // eslint-disable-next-line no-await-in-loop
+      const step = await ask(next);
+      if (!wanted()) {
+        return null;
+      }
+      if (step.done) {
+        return step;
+      }
+      failures = 0;
+      next = step.next;
+      onProgress(step);
+    } catch (e) {
+      if (!wanted()) {
+        return null;
+      }
+      if (next === '' || isApiAnswer(e) || failures >= RETRY_AFTER_MS.length) {
+        throw e;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await wait(RETRY_AFTER_MS[failures]);
+      failures += 1;
+      if (!wanted()) {
+        return null;
+      }
+    }
+  }
 }
 // CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/lib/jobs.ts
 /*!
@@ -1265,6 +1342,13 @@ function previewInputKey(idSites, from, to, segment) {
 }
 function isPreviewFresh(previewKey, currentKey) {
   return previewKey !== '' && previewKey === currentKey;
+}
+/**
+ * Whether a deletion can be confirmed with this preview: made for the current inputs, with matches
+ * and counted exactly. A quick count may miss visits that were changed since.
+ */
+function canConfirm(preview, previewKey, currentKey) {
+  return !!preview && !preview.fast && preview.total > 0 && isPreviewFresh(previewKey, currentKey);
 }
 // CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/lib/segment.ts
 /*!
@@ -1391,14 +1475,10 @@ function errorRetryDelayMs(errorsInARow) {
 const STALL_MS = 120000;
 /**
  * What changes while a running job works: deleted visits, steps, the website, and the heartbeat the
- * runner writes after every scanned window (a rare segment scans many windows without deleting).
- * null while the first count runs: it writes nothing until all websites are counted, so a long
- * count never looks stalled.
+ * runner writes after every step of the first count and after every scanned window (a rare segment
+ * scans many windows without deleting).
  */
 function progressKey(job) {
-  if (job.estimated_visits === null) {
-    return null;
-  }
   return [job.deleted_visits, job.batches, job.site_index, job.heartbeat_at].join('|');
 }
 /** When the job last moved, if that is longer ago than STALL_MS; null while it moves. Pure. */
@@ -1568,7 +1648,7 @@ class jobsLoop_JobsLoop {
       });
       const mark = this.state.progressAt[job.idjob];
       const key = progressKey(job);
-      progressAt[job.idjob] = mark && key !== null && mark.key === key ? mark : {
+      progressAt[job.idjob] = mark && mark.key === key ? mark : {
         key,
         at: now
       };
@@ -1645,40 +1725,40 @@ const JobResults = {
   }),
   now: () => Date.now()
 }));
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/ConfirmDeleteDialog.vue?vue&type=template&id=9dd4bade
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/ConfirmDeleteDialog.vue?vue&type=template&id=17058f76
 
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_1 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_1 = {
   class: "ui-confirm fwdvf-dialog fwdvf-confirm"
 };
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_2 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_2 = {
   id: "fwdvf-confirm-title",
   tabindex: "-1"
 };
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_3 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_3 = {
   class: "fwdvf-confirm-visits"
 };
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_4 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_4 = {
   class: "fwdvf-code fwdvf-confirm-segment"
 };
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_5 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_5 = {
   key: 1,
   class: "fwdvf-confirm-typing"
 };
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_6 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_6 = {
   class: "fwdvf-confirm-again",
   "aria-hidden": "true"
 };
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_7 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("br", null, null, -1);
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_8 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_7 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("br", null, null, -1);
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_8 = {
   for: "fwdvf-confirm-count"
 };
-const ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_9 = {
+const ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_9 = {
   key: 0,
   class: "fwdvf-error"
 };
 const _hoisted_10 = ["value"];
 const _hoisted_11 = ["value"];
-function ConfirmDeleteDialogvue_type_template_id_9dd4bade_render(_ctx, _cache, $props, $setup, $data, $options) {
+function ConfirmDeleteDialogvue_type_template_id_17058f76_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Alert = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Alert");
   const _component_MatomoDialog = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("MatomoDialog");
   return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_MatomoDialog, {
@@ -1687,7 +1767,7 @@ function ConfirmDeleteDialogvue_type_template_id_9dd4bade_render(_ctx, _cache, $
     "onUpdate:modelValue": _cache[1] || (_cache[1] = $event => _ctx.$emit('update:modelValue', $event)),
     onValidation: _cache[2] || (_cache[2] = $event => _ctx.confirm())
   }, {
-    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h2", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_2, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmTitle')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("ul", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', _ctx.shareText(_ctx.total, _ctx.visitsTotal))), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmWebsites', _ctx.sitesText)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmDateRange', _ctx.dateRangeText)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmSegmentLabel')) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("code", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_4, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.segment), 1)])]), _ctx.warnings.length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
+    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h2", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_2, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmTitle')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("ul", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', _ctx.shareText(_ctx.total, _ctx.visitsTotal))), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmWebsites', _ctx.sitesText)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmDateRange', _ctx.dateRangeText)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("li", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmSegmentLabel')) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("code", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_4, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.segment), 1)])]), _ctx.warnings.length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
       key: 0,
       severity: "warning"
     }, {
@@ -1698,14 +1778,14 @@ function ConfirmDeleteDialogvue_type_template_id_9dd4bade_render(_ctx, _cache, $
         }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(text), 1);
       }), 128))]),
       _: 1
-    })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmIrreversible')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmStartedBefore')), 1), _ctx.needsTyping ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_5, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_6, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', _ctx.shareText(_ctx.total, _ctx.visitsTotal))) + " ", 1), ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_7, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.dateRangeText), 1)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("label", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_8, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmTypeCount', _ctx.formattedTotal)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withDirectives"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
+    })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmIrreversible')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmStartedBefore')), 1), _ctx.needsTyping ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_5, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_6, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmVisits', _ctx.shareText(_ctx.total, _ctx.visitsTotal))) + " ", 1), ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_7, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.dateRangeText), 1)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("label", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_8, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmTypeCount', _ctx.formattedTotal)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withDirectives"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
       id: "fwdvf-confirm-count",
       "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => _ctx.typed = $event),
       type: "text",
       inputmode: "numeric",
       class: "browser-default",
       autocomplete: "off"
-    }, null, 512), [[external_commonjs_vue_commonjs2_vue_root_Vue_["vModelText"], _ctx.typed]]), _ctx.mismatch ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", ConfirmDeleteDialogvue_type_template_id_9dd4bade_hoisted_9, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmTypeMismatch')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
+    }, null, 512), [[external_commonjs_vue_commonjs2_vue_root_Vue_["vModelText"], _ctx.typed]]), _ctx.mismatch ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", ConfirmDeleteDialogvue_type_template_id_17058f76_hoisted_9, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmTypeMismatch')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
       type: "button",
       role: "validation",
       value: _ctx.translate('FeinwerkDeleteVisitsFilter_DeleteNow')
@@ -1717,7 +1797,7 @@ function ConfirmDeleteDialogvue_type_template_id_9dd4bade_render(_ctx, _cache, $
     _: 1
   }, 8, ["model-value", "options"]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/ConfirmDeleteDialog.vue?vue&type=template&id=9dd4bade
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/ConfirmDeleteDialog.vue?vue&type=template&id=17058f76
 
 // CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/lib/confirm.ts
 /*!
@@ -1802,8 +1882,8 @@ function typedCountMatches(input, total) {
     needsTyping() {
       return requiresTypedConfirmation(this.total, this.threshold);
     },
-    // Read when the dialog opens (Matomo 5.2 and later): focus the typed-count input, else the
-    // cancel link, the last one in the footer. On a phone the input would scroll the facts out of
+    // Read when the dialog opens: focus the typed-count input, else the cancel link, the last one
+    // in the footer. On a phone the input would scroll the facts out of
     // view, so the dialog starts at its title.
     dialogOptions() {
       if (!this.needsTyping) {
@@ -1851,38 +1931,38 @@ function typedCountMatches(input, total) {
 
 
 
-ConfirmDeleteDialogvue_type_script_lang_ts.render = ConfirmDeleteDialogvue_type_template_id_9dd4bade_render
+ConfirmDeleteDialogvue_type_script_lang_ts.render = ConfirmDeleteDialogvue_type_template_id_17058f76_render
 
 /* harmony default export */ var ConfirmDeleteDialog = (ConfirmDeleteDialogvue_type_script_lang_ts);
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DateRangeSelect.vue?vue&type=template&id=33fbaaab
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DateRangeSelect.vue?vue&type=template&id=9bb7a584
 
-const DateRangeSelectvue_type_template_id_33fbaaab_hoisted_1 = {
+const DateRangeSelectvue_type_template_id_9bb7a584_hoisted_1 = {
   class: "fwdvf-section fwdvf-daterange"
 };
-const DateRangeSelectvue_type_template_id_33fbaaab_hoisted_2 = {
+const DateRangeSelectvue_type_template_id_9bb7a584_hoisted_2 = {
   key: 0,
   class: "fwdvf-daterange-picker"
 };
-const DateRangeSelectvue_type_template_id_33fbaaab_hoisted_3 = {
+const DateRangeSelectvue_type_template_id_9bb7a584_hoisted_3 = {
   class: "fwdvf-muted fwdvf-daterange-value"
 };
-function DateRangeSelectvue_type_template_id_33fbaaab_render(_ctx, _cache, $props, $setup, $data, $options) {
+function DateRangeSelectvue_type_template_id_9bb7a584_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Field = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Field");
   const _component_DateRangePicker = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("DateRangePicker");
-  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", DateRangeSelectvue_type_template_id_33fbaaab_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h3", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SectionDateRange')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", DateRangeSelectvue_type_template_id_9bb7a584_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h3", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SectionDateRange')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
     uicontrol: "select",
     name: "fwdvf-date-preset",
     "ui-control-attributes": _ctx.presetAttributes,
     "model-value": _ctx.modelValue.preset,
     options: _ctx.presetOptions,
     "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => _ctx.selectPreset($event))
-  }, null, 8, ["ui-control-attributes", "model-value", "options"]), _ctx.modelValue.preset === 'custom' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", DateRangeSelectvue_type_template_id_33fbaaab_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_DateRangePicker, {
+  }, null, 8, ["ui-control-attributes", "model-value", "options"]), _ctx.modelValue.preset === 'custom' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", DateRangeSelectvue_type_template_id_9bb7a584_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_DateRangePicker, {
     "start-date": _ctx.modelValue.from,
     "end-date": _ctx.modelValue.to,
     onRangeChange: _cache[1] || (_cache[1] = $event => _ctx.changeRange($event))
-  }, null, 8, ["start-date", "end-date"])])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", DateRangeSelectvue_type_template_id_33fbaaab_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_DateRangeValue', _ctx.modelValue.from, _ctx.modelValue.to)) + ". " + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_DateRangeTimezoneHint')), 1)]);
+  }, null, 8, ["start-date", "end-date"])])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", DateRangeSelectvue_type_template_id_9bb7a584_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_DateRangeValue', _ctx.modelValue.from, _ctx.modelValue.to)) + " · " + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_DateRangeTimezoneHint')), 1)]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DateRangeSelect.vue?vue&type=template&id=33fbaaab
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DateRangeSelect.vue?vue&type=template&id=9bb7a584
 
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-typescript/node_modules/cache-loader/dist/cjs.js??ref--15-0!./node_modules/babel-loader/lib!./node_modules/@vue/cli-plugin-typescript/node_modules/ts-loader??ref--15-2!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/DateRangeSelect.vue?vue&type=script&lang=ts
 /*!
@@ -1957,37 +2037,47 @@ const PRESET_KEYS = {
 
 
 
-DateRangeSelectvue_type_script_lang_ts.render = DateRangeSelectvue_type_template_id_33fbaaab_render
+DateRangeSelectvue_type_script_lang_ts.render = DateRangeSelectvue_type_template_id_9bb7a584_render
 
 /* harmony default export */ var DateRangeSelect = (DateRangeSelectvue_type_script_lang_ts);
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/NoMatches.vue?vue&type=template&id=03237159
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/NoMatches.vue?vue&type=template&id=515995a5
 
-const NoMatchesvue_type_template_id_03237159_hoisted_1 = {
+const NoMatchesvue_type_template_id_515995a5_hoisted_1 = {
   class: "fwdvf-preview fwdvf-nomatch"
 };
-const NoMatchesvue_type_template_id_03237159_hoisted_2 = {
+const NoMatchesvue_type_template_id_515995a5_hoisted_2 = {
   key: 0
 };
-const NoMatchesvue_type_template_id_03237159_hoisted_3 = {
+const NoMatchesvue_type_template_id_515995a5_hoisted_3 = {
   key: 1
 };
-const NoMatchesvue_type_template_id_03237159_hoisted_4 = ["disabled"];
-function NoMatchesvue_type_template_id_03237159_render(_ctx, _cache, $props, $setup, $data, $options) {
+const NoMatchesvue_type_template_id_515995a5_hoisted_4 = {
+  key: 2
+};
+const NoMatchesvue_type_template_id_515995a5_hoisted_5 = ["disabled"];
+const NoMatchesvue_type_template_id_515995a5_hoisted_6 = ["disabled"];
+function NoMatchesvue_type_template_id_515995a5_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Alert = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Alert");
-  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", NoMatchesvue_type_template_id_03237159_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Alert, {
+  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", NoMatchesvue_type_template_id_515995a5_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Alert, {
     severity: "info"
   }, {
-    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("strong", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.title), 1)]), _ctx.rawDataText ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", NoMatchesvue_type_template_id_03237159_hoisted_2, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.rawDataText), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.ipText ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", NoMatchesvue_type_template_id_03237159_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.ipText), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.shortened && _ctx.shortened.segment ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("button", {
-      key: 2,
+    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("strong", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.title), 1)]), _ctx.preview.fast ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", NoMatchesvue_type_template_id_515995a5_hoisted_2, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.quickCountText(_ctx.preview)), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.rawDataText ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", NoMatchesvue_type_template_id_515995a5_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.rawDataText), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.ipText ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", NoMatchesvue_type_template_id_515995a5_hoisted_4, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.ipText), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.shortened && _ctx.shortened.segment ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("button", {
+      key: 3,
       type: "button",
       class: "btn btn-outline",
       disabled: _ctx.checking,
       onClick: _cache[0] || (_cache[0] = $event => _ctx.$emit('check-with', _ctx.shortened.segment))
-    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.checkLabel), 9, NoMatchesvue_type_template_id_03237159_hoisted_4)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]),
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.checkLabel), 9, NoMatchesvue_type_template_id_515995a5_hoisted_5)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.preview.fast ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("button", {
+      key: 4,
+      type: "button",
+      class: "btn btn-outline",
+      disabled: _ctx.checking,
+      onClick: _cache[1] || (_cache[1] = $event => _ctx.$emit('count-exactly'))
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CountExactly')), 9, NoMatchesvue_type_template_id_515995a5_hoisted_6)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]),
     _: 1
   })]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/NoMatches.vue?vue&type=template&id=03237159
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/NoMatches.vue?vue&type=template&id=515995a5
 
 // CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/lib/rawData.ts
 /*!
@@ -2048,7 +2138,7 @@ function rawDataEffects(limit, from, to) {
       required: true
     }
   },
-  emits: ['check-with'],
+  emits: ['check-with', 'count-exactly'],
   components: {
     Alert: external_CoreHome_["Alert"]
   },
@@ -2083,6 +2173,9 @@ function rawDataEffects(limit, from, to) {
     checkLabel() {
       return this.shortened && this.shortened.single ? Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_MaskedIpCheck', this.shortened.to) : Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_MaskedIpsCheck');
     }
+  },
+  methods: {
+    quickCountText: quickCountText
   }
 }));
 // CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/NoMatches.vue?vue&type=script&lang=ts
@@ -2091,89 +2184,94 @@ function rawDataEffects(limit, from, to) {
 
 
 
-NoMatchesvue_type_script_lang_ts.render = NoMatchesvue_type_template_id_03237159_render
+NoMatchesvue_type_script_lang_ts.render = NoMatchesvue_type_template_id_515995a5_render
 
 /* harmony default export */ var NoMatches = (NoMatchesvue_type_script_lang_ts);
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/PreviewResult.vue?vue&type=template&id=9c2f2b32
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/PreviewResult.vue?vue&type=template&id=bcbbf4e8
 
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_1 = {
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_1 = {
   class: "fwdvf-preview"
 };
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_2 = {
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_2 = {
   class: "fwdvf-preview-head"
 };
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_3 = ["href"];
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_4 = {
-  key: 2,
-  class: "entityTable dataTable fwdvf-table fwdvf-matches"
-};
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_5 = {
-  class: "fwdvf-num"
-};
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_6 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, null, -1);
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_7 = {
-  class: "fwdvf-muted"
-};
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_8 = {
-  class: "fwdvf-num"
-};
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_9 = ["href"];
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_10 = {
-  class: "fwdvf-total"
-};
-const PreviewResultvue_type_template_id_9c2f2b32_hoisted_11 = {
-  class: "fwdvf-num"
-};
-const _hoisted_12 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, null, -1);
-const _hoisted_13 = {
-  key: 3,
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_3 = ["href"];
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_4 = {
+  key: 0,
   class: "fwdvf-hint"
 };
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_5 = {
+  key: 3,
+  class: "entityTable dataTable fwdvf-table fwdvf-matches"
+};
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_6 = {
+  class: "fwdvf-num"
+};
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_7 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, null, -1);
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_8 = {
+  class: "fwdvf-muted"
+};
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_9 = {
+  class: "fwdvf-num"
+};
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_10 = ["href"];
+const PreviewResultvue_type_template_id_bcbbf4e8_hoisted_11 = {
+  class: "fwdvf-total"
+};
+const _hoisted_12 = {
+  class: "fwdvf-num"
+};
+const _hoisted_13 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, null, -1);
 const _hoisted_14 = {
-  class: "fwdvf-table-scroll"
+  key: 4,
+  class: "fwdvf-hint"
 };
 const _hoisted_15 = {
-  class: "entityTable dataTable fwdvf-table fwdvf-sample"
+  class: "fwdvf-table-scroll"
 };
 const _hoisted_16 = {
-  key: 0
+  class: "entityTable dataTable fwdvf-table fwdvf-sample"
 };
 const _hoisted_17 = {
-  class: "fwdvf-num"
-};
-const _hoisted_18 = {
-  key: 1
-};
-const _hoisted_19 = {
-  class: "fwdvf-nowrap"
-};
-const _hoisted_20 = {
   key: 0
 };
-const _hoisted_21 = ["title"];
-const _hoisted_22 = {
+const _hoisted_18 = {
   class: "fwdvf-num"
 };
-const _hoisted_23 = ["title"];
-const _hoisted_24 = {
+const _hoisted_19 = {
   key: 1
 };
-const _hoisted_25 = ["onClick"];
-function PreviewResultvue_type_template_id_9c2f2b32_render(_ctx, _cache, $props, $setup, $data, $options) {
+const _hoisted_20 = {
+  class: "fwdvf-nowrap"
+};
+const _hoisted_21 = {
+  key: 0
+};
+const _hoisted_22 = ["title"];
+const _hoisted_23 = {
+  class: "fwdvf-num"
+};
+const _hoisted_24 = ["title"];
+const _hoisted_25 = {
+  key: 1,
+  class: "fwdvf-profile"
+};
+const _hoisted_26 = ["onClick"];
+function PreviewResultvue_type_template_id_bcbbf4e8_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Alert = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Alert");
-  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", PreviewResultvue_type_template_id_9c2f2b32_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", PreviewResultvue_type_template_id_9c2f2b32_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h3", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.matchesText(_ctx.preview.total, _ctx.preview.visits_total)), 1), !_ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
+  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h3", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.matchesText(_ctx.preview.total, _ctx.preview.visits_total)), 1), !_ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
     key: 0,
     href: _ctx.logUrl(_ctx.preview.sites[0].idsite),
     target: "_blank",
     rel: "noreferrer noopener"
-  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ViewInVisitorLog')), 9, PreviewResultvue_type_template_id_9c2f2b32_hoisted_3)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]), _ctx.preview.action_level ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
-    key: 0,
+  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ViewInVisitorLog')), 9, PreviewResultvue_type_template_id_bcbbf4e8_hoisted_3)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]), _ctx.preview.fast ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_4, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.quickCountText(_ctx.preview)) + " " + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_PreviewExactLater')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.preview.action_level ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
+    key: 1,
     severity: "info"
   }, {
     default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ActionLevelHint')), 1)]),
     _: 1
   })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.warnings.length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
-    key: 1,
+    key: 2,
     severity: "warning"
   }, {
     default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.warnings, text => {
@@ -2183,32 +2281,32 @@ function PreviewResultvue_type_template_id_9c2f2b32_render(_ctx, _cache, $props,
       }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(text), 1);
     }), 128))]),
     _: 1
-  })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("table", PreviewResultvue_type_template_id_9c2f2b32_hoisted_4, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("thead", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_PreviewWebsite')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", PreviewResultvue_type_template_id_9c2f2b32_hoisted_5, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_PreviewVisits')), 1), PreviewResultvue_type_template_id_9c2f2b32_hoisted_6])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tbody", null, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.preview.sites, site => {
+  })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("table", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_5, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("thead", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_PreviewWebsite')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_6, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_PreviewVisits')), 1), PreviewResultvue_type_template_id_bcbbf4e8_hoisted_7])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tbody", null, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.preview.sites, site => {
     return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("tr", {
       key: site.idsite
-    }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(site.name) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", PreviewResultvue_type_template_id_9c2f2b32_hoisted_7, "(" + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(site.idsite) + ")", 1)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", PreviewResultvue_type_template_id_9c2f2b32_hoisted_8, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.shareText(site.count, site.visits_total)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, [site.count > 0 ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
+    }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(site.name) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_8, "(" + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(site.idsite) + ")", 1)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_9, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.shareText(site.count, site.visits_total)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, [site.count > 0 ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
       key: 0,
       href: _ctx.logUrl(site.idsite),
       target: "_blank",
       rel: "noreferrer noopener"
-    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ViewInVisitorLog')), 9, PreviewResultvue_type_template_id_9c2f2b32_hoisted_9)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)])]);
-  }), 128))]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tfoot", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", PreviewResultvue_type_template_id_9c2f2b32_hoisted_10, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_PreviewSum')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", PreviewResultvue_type_template_id_9c2f2b32_hoisted_11, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.shareText(_ctx.preview.total, _ctx.preview.visits_total)), 1), _hoisted_12])])])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.reportsNote ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", _hoisted_13, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.reportsNote), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.preview.sample.length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
-    key: 4
-  }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h4", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleTitle')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_14, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("table", _hoisted_15, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("thead", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleTime')), 1), _ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("th", _hoisted_16, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleWebsite')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleIp')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleDevice')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", _hoisted_17, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleActions')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleEntry')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleReferrer')), 1), _ctx.profileEnabled ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("th", _hoisted_18)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tbody", null, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.preview.sample, visit => {
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ViewInVisitorLog')), 9, PreviewResultvue_type_template_id_bcbbf4e8_hoisted_10)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)])]);
+  }), 128))]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tfoot", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", PreviewResultvue_type_template_id_bcbbf4e8_hoisted_11, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_PreviewSum')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", _hoisted_12, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.shareText(_ctx.preview.total, _ctx.preview.visits_total)), 1), _hoisted_13])])])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.reportsNote ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", _hoisted_14, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.reportsNote), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.preview.sample.length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
+    key: 5
+  }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h4", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleTitle')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", _hoisted_15, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("table", _hoisted_16, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("thead", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleTime')), 1), _ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("th", _hoisted_17, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleWebsite')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleIp')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleDevice')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", _hoisted_18, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleActions')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleEntry')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleReferrer')), 1), _ctx.profileEnabled ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("th", _hoisted_19)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tbody", null, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.preview.sample, visit => {
     return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("tr", {
       key: `${visit.idsite}-${visit.idvisit}`
-    }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", _hoisted_19, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.time), 1), _ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("td", _hoisted_20, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.siteName(visit.idsite)), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.ip), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+    }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", _hoisted_20, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.time), 1), _ctx.multipleSites ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("td", _hoisted_21, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.siteName(visit.idsite)), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.ip), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
       title: `${visit.browser} / ${visit.os}`
-    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.browser_name || visit.browser) + " / " + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.os_name || visit.os), 9, _hoisted_21), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", _hoisted_22, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.actions), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.browser_name || visit.browser) + " / " + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.os_name || visit.os), 9, _hoisted_22), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", _hoisted_23, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.actions), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
       class: "fwdvf-url",
       title: visit.entry_url
-    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.entry_url), 9, _hoisted_23), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.referrer_name || '-'), 1), _ctx.profileEnabled ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("td", _hoisted_24, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("a", {
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.entry_url), 9, _hoisted_24), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(visit.referrer_name || '-'), 1), _ctx.profileEnabled ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("td", _hoisted_25, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("a", {
       href: "",
       onClick: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withModifiers"])($event => _ctx.showProfile(visit), ["prevent"])
-    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleProfile')), 9, _hoisted_25)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]);
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_SampleProfile')), 9, _hoisted_26)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]);
   }), 128))])])])], 64)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/PreviewResult.vue?vue&type=template&id=9c2f2b32
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/PreviewResult.vue?vue&type=template&id=bcbbf4e8
 
 // CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/lib/visitorLog.ts
 /*!
@@ -2296,6 +2394,7 @@ function visitorLogUrl(idSite, from, to, segment) {
   methods: {
     formatCount: formatCount,
     matchesText: matchesText,
+    quickCountText: quickCountText,
     shareText: shareText,
     logUrl(idSite) {
       return visitorLogUrl(idSite, this.dateFrom, this.dateTo, this.segment);
@@ -2315,7 +2414,7 @@ function visitorLogUrl(idSite, from, to, segment) {
 
 
 
-PreviewResultvue_type_script_lang_ts.render = PreviewResultvue_type_template_id_9c2f2b32_render
+PreviewResultvue_type_script_lang_ts.render = PreviewResultvue_type_template_id_bcbbf4e8_render
 
 /* harmony default export */ var PreviewResult = (PreviewResultvue_type_script_lang_ts);
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Delete/SegmentInput.vue?vue&type=template&id=2769cc76
@@ -2874,6 +2973,7 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
 
 
 
+
 /* harmony default export */ var DeleteTabvue_type_script_lang_ts = (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["defineComponent"])({
   props: {
     initialSiteId: {
@@ -2896,6 +2996,10 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
       type: Boolean,
       required: true
     },
+    fastCopy: {
+      type: Boolean,
+      required: true
+    },
     template: {
       type: Object,
       default: null
@@ -2909,6 +3013,7 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
     Field: external_CorePluginsAdmin_["Field"],
     NoMatches: NoMatches,
     PreviewResult: PreviewResult,
+    Progressbar: external_CoreHome_["Progressbar"],
     SaveButton: external_CorePluginsAdmin_["SaveButton"],
     SegmentInput: SegmentInput,
     SitePicker: SitePicker
@@ -2927,11 +3032,15 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
       batchSize: '',
       attempted: false,
       previewing: false,
+      confirming: false,
       creating: false,
       confirmOpen: false,
       preview: null,
       previewKey: '',
-      error: null
+      error: null,
+      refused: null,
+      check: 0,
+      counting: null
     };
   },
   computed: {
@@ -2962,6 +3071,9 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
     hasMatches() {
       return !!this.currentPreview && this.currentPreview.total > 0;
     },
+    confirmable() {
+      return canConfirm(this.preview, this.previewKey, this.inputKey);
+    },
     /**
      * What the action row's button acts on: the matches once counted, else the chosen websites
      * and days.
@@ -2977,7 +3089,13 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
     },
     /** Why the last click did nothing: incomplete input, or a request that failed. */
     problem() {
-      return this.attempted && this.inputError ? this.inputError : this.error;
+      if (this.attempted && this.inputError) {
+        return this.inputError;
+      }
+      return this.refused ? `${this.refused} ${Object(external_CoreHome_["translate"])('FeinwerkDeleteVisitsFilter_CountExactlyHint')}` : this.error;
+    },
+    countingText() {
+      return this.counting ? countingText(this.counting.percent, this.counting.found) : '';
     },
     /** What the segment may match beside the intended visits, once more in the confirmation. */
     confirmWarnings() {
@@ -3012,7 +3130,17 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
       if (template) {
         this.applyTemplate(template);
       }
+    },
+    /** What was asked is no longer what the form says. */
+    inputKey() {
+      this.refused = null;
+      if (this.previewing) {
+        this.stopChecking();
+      }
     }
+  },
+  beforeUnmount() {
+    this.stopChecking();
   },
   methods: {
     formatCount: formatCount,
@@ -3027,29 +3155,82 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
       this.segment = template.segment;
       this.preview = null;
       this.error = null;
+      this.refused = null;
       this.attempted = false;
     },
-    async checkMatches() {
+    /**
+     * Asks for one step after the other: a large website takes longer than one request may run.
+     * fast: a fast copy of the raw data may answer, for trying out segments. confirming: the
+     * confirmation follows. Returns whether there is a new answer.
+     */
+    async checkMatches(fast = true, confirming = false) {
       this.attempted = true;
       if (this.inputError) {
         Object(external_commonjs_vue_commonjs2_vue_root_Vue_["nextTick"])(() => this.keepFocus());
-        return;
+        return false;
       }
-      const key = this.inputKey;
+      this.stopChecking();
+      const {
+        check,
+        inputKey
+      } = this;
+      const inputs = [this.idSitesParam, this.segment.trim(), this.dates.from, this.dates.to];
       this.error = null;
+      this.refused = null;
       this.previewing = true;
+      this.confirming = confirming;
       try {
-        this.preview = await previewDeletion(this.idSitesParam, this.segment.trim(), this.dates.from, this.dates.to);
-        this.previewKey = key;
-        Object(external_commonjs_vue_commonjs2_vue_root_Vue_["nextTick"])(() => scrollToMatches());
+        const answer = await countInSteps(next => previewStep(...inputs, fast, next), () => this.check === check, step => {
+          this.counting = {
+            percent: step.percent,
+            found: step.total || 0
+          };
+        });
+        if (!answer) {
+          return false;
+        }
+        this.refused = answer.refused;
+        if (answer.refused) {
+          return false;
+        }
+        this.preview = answer;
+        this.previewKey = inputKey;
+        if (!confirming) {
+          Object(external_commonjs_vue_commonjs2_vue_root_Vue_["nextTick"])(() => scrollToMatches());
+        }
+        return true;
       } catch (e) {
-        // A failure for inputs that were changed in the meantime is stale.
-        if (key === this.inputKey) {
+        if (this.fastCopy && fast && !this.counting && !isApiAnswer(e)) {
+          // a quick count without an answer would get none again: the exact one takes short steps
+          this.refused = errorMessage(e);
+        } else {
           this.error = errorMessage(e);
         }
+        return false;
       } finally {
-        this.previewing = false;
-        Object(external_commonjs_vue_commonjs2_vue_root_Vue_["nextTick"])(() => this.keepFocus());
+        if (this.check === check) {
+          this.stopChecking();
+        }
+      }
+    },
+    /** Ends the check, also one whose answer is on its way: it is not waited for. */
+    stopChecking() {
+      this.check += 1;
+      this.previewing = false;
+      this.confirming = false;
+      this.counting = null;
+      Object(external_commonjs_vue_commonjs2_vue_root_Vue_["nextTick"])(() => this.keepFocus());
+    },
+    /** Only an exact count can be confirmed: it takes the place of a quick one first. */
+    async askForConfirmation() {
+      if (this.hasMatches && !this.confirmable && !(await this.checkMatches(false, true))) {
+        return;
+      }
+      if (this.confirmable) {
+        // not over another tab that was opened while it counted
+        this.confirmOpen = this.$el.offsetParent !== null;
+      } else if (this.currentPreview && !this.hasMatches) {
+        Object(external_commonjs_vue_commonjs2_vue_root_Vue_["nextTick"])(() => scrollToMatches());
       }
     },
     /** Checks again with a segment the page offers; the editor or text field takes it first. */
@@ -3068,7 +3249,7 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
       }
     },
     async startDeletion() {
-      if (this.creating || !this.currentPreview) {
+      if (this.creating || !this.currentPreview || !this.confirmable) {
         return;
       }
       // The batch size is not part of the preview key and may have changed since.
@@ -3081,7 +3262,7 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
       try {
         const {
           idjob
-        } = await createJob(this.idSitesParam, this.segment.trim(), this.dates.from, this.dates.to, this.batchSize.trim(), this.currentPreview.checked_at);
+        } = await createJob(this.idSitesParam, this.segment.trim(), this.dates.from, this.dates.to, this.batchSize.trim(), this.currentPreview.checked_at, this.currentPreview.total);
         Jobs_store.watch(idjob);
         Jobs_store.run();
         // Show the job right away and bring it into view: its progress and its result appear
@@ -3109,38 +3290,38 @@ SitePickervue_type_script_lang_ts.render = SitePickervue_type_template_id_04309d
 
 
 
-DeleteTabvue_type_script_lang_ts.render = DeleteTabvue_type_template_id_4493cde8_render
+DeleteTabvue_type_script_lang_ts.render = DeleteTabvue_type_template_id_38b8677d_render
 
 /* harmony default export */ var DeleteTab = (DeleteTabvue_type_script_lang_ts);
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/FeedbackBar.vue?vue&type=template&id=421ab9e8
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/FeedbackBar.vue?vue&type=template&id=757e43cf
 
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_1 = ["title"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_2 = ["title"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_3 = ["title", "aria-label", "aria-pressed", "disabled", "onClick"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_4 = ["d"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_5 = ["title"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_6 = {
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_1 = ["title"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_2 = ["title"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_3 = ["title", "aria-label", "aria-pressed", "disabled", "onClick"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_4 = ["d"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_5 = ["title"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_6 = {
   class: "fwdvf-feedback__lead"
 };
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_7 = ["href", "title"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_8 = ["href", "title"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_9 = {
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_7 = ["href", "title"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_8 = ["href", "title"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_9 = {
   viewBox: "0 0 24 24",
   width: "14",
   height: "14",
   "aria-hidden": "true",
   focusable: "false"
 };
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_10 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("circle", {
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_10 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("circle", {
   cx: "12",
   cy: "12",
   r: "9"
 }, null, -1);
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_11 = ["d"];
-const FeedbackBarvue_type_template_id_421ab9e8_hoisted_12 = {
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_11 = ["d"];
+const FeedbackBarvue_type_template_id_757e43cf_hoisted_12 = {
   class: "fwdvf-feedback__word"
 };
-function FeedbackBarvue_type_template_id_421ab9e8_render(_ctx, _cache, $props, $setup, $data, $options) {
+function FeedbackBarvue_type_template_id_757e43cf_render(_ctx, _cache, $props, $setup, $data, $options) {
   return _ctx.feedback.enabled || _ctx.feedback.supportUrl ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", {
     key: 0,
     ref: "row",
@@ -3154,11 +3335,11 @@ function FeedbackBarvue_type_template_id_421ab9e8_render(_ctx, _cache, $props, $
     ref: "question",
     class: "fwdvf-feedback__question",
     title: _ctx.question
-  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.question), 9, FeedbackBarvue_type_template_id_421ab9e8_hoisted_1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
+  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.question), 9, FeedbackBarvue_type_template_id_757e43cf_hoisted_1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
     class: "fwdvf-feedback__short",
     title: _ctx.question,
     "aria-hidden": "true"
-  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.tr('FeedbackQuestionShort')), 9, FeedbackBarvue_type_template_id_421ab9e8_hoisted_2), (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.choices, choice => {
+  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.tr('FeedbackQuestionShort')), 9, FeedbackBarvue_type_template_id_757e43cf_hoisted_2), (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.choices, choice => {
     return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("button", {
       key: choice,
       type: "button",
@@ -3177,7 +3358,7 @@ function FeedbackBarvue_type_template_id_421ab9e8_render(_ctx, _cache, $props, $
       class: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["normalizeClass"])(`fwdvf-feedback__icon--${choice}`)
     }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("path", {
       d: _ctx.thumbPath
-    }, null, 8, FeedbackBarvue_type_template_id_421ab9e8_hoisted_4)], 2))], 8, FeedbackBarvue_type_template_id_421ab9e8_hoisted_3);
+    }, null, 8, FeedbackBarvue_type_template_id_757e43cf_hoisted_4)], 2))], 8, FeedbackBarvue_type_template_id_757e43cf_hoisted_3);
   }), 128)), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
     ref: "thanks",
     class: "fwdvf-feedback__thanks",
@@ -3185,16 +3366,16 @@ function FeedbackBarvue_type_template_id_421ab9e8_render(_ctx, _cache, $props, $
     title: _ctx.hasWriteLink ? `${_ctx.thanks} ${_ctx.tr('FeedbackThanksDownLink')}` : _ctx.thanks
   }, [_ctx.hasWriteLink ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
     key: 0
-  }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", FeedbackBarvue_type_template_id_421ab9e8_hoisted_6, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(`${_ctx.thanks} `), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("a", {
+  }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", FeedbackBarvue_type_template_id_757e43cf_hoisted_6, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(`${_ctx.thanks} `), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("a", {
     ref: "write",
     class: "fwdvf-feedback__write",
     href: _ctx.feedback.supportUrl,
     target: "_blank",
     rel: "noopener noreferrer",
     title: _ctx.tr('SupportTitle')
-  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.tr('FeedbackThanksDownLink')), 9, FeedbackBarvue_type_template_id_421ab9e8_hoisted_7)], 64)) : (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
+  }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.tr('FeedbackThanksDownLink')), 9, FeedbackBarvue_type_template_id_757e43cf_hoisted_7)], 64)) : (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
     key: 1
-  }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.thanks), 1)], 64))], 8, FeedbackBarvue_type_template_id_421ab9e8_hoisted_5)], 64)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.feedback.supportUrl ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
+  }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.thanks), 1)], 64))], 8, FeedbackBarvue_type_template_id_757e43cf_hoisted_5)], 64)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.feedback.supportUrl ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
     key: 1,
     ref: "support",
     class: "fwdvf-feedback__support",
@@ -3202,11 +3383,11 @@ function FeedbackBarvue_type_template_id_421ab9e8_render(_ctx, _cache, $props, $
     target: "_blank",
     rel: "noopener noreferrer",
     title: _ctx.tr('SupportTitle')
-  }, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("svg", FeedbackBarvue_type_template_id_421ab9e8_hoisted_9, [FeedbackBarvue_type_template_id_421ab9e8_hoisted_10, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("path", {
+  }, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("svg", FeedbackBarvue_type_template_id_757e43cf_hoisted_9, [FeedbackBarvue_type_template_id_757e43cf_hoisted_10, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("path", {
     d: _ctx.helpPath
-  }, null, 8, FeedbackBarvue_type_template_id_421ab9e8_hoisted_11)])), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", FeedbackBarvue_type_template_id_421ab9e8_hoisted_12, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.tr('Support')), 1)], 8, FeedbackBarvue_type_template_id_421ab9e8_hoisted_8)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)], 2)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true);
+  }, null, 8, FeedbackBarvue_type_template_id_757e43cf_hoisted_11)])), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", FeedbackBarvue_type_template_id_757e43cf_hoisted_12, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.tr('Support')), 1)], 8, FeedbackBarvue_type_template_id_757e43cf_hoisted_8)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)], 2)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/FeedbackBar.vue?vue&type=template&id=421ab9e8
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/FeedbackBar.vue?vue&type=template&id=757e43cf
 
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-typescript/node_modules/cache-loader/dist/cjs.js??ref--15-0!./node_modules/babel-loader/lib!./node_modules/@vue/cli-plugin-typescript/node_modules/ts-loader??ref--15-2!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/FeedbackBar.vue?vue&type=script&lang=ts
 
@@ -3273,9 +3454,12 @@ function storedVote(topic, version) {
       }
       return this.hasWriteLink ? this.tr('FeedbackThanksDown') : this.tr('FeedbackThanks');
     },
-    /** After a thumb down the thanks ends with the link to the support, not the one beside it. */
+    /**
+     * After a thumb down the thanks ends with the link to the support, not the one beside it.
+     * With the question switched off there is no thanks: an earlier vote changes nothing then.
+     */
     hasWriteLink() {
-      return this.vote === 'down' && this.feedback.supportUrl !== '';
+      return this.feedback.enabled && this.vote === 'down' && this.feedback.supportUrl !== '';
     }
   },
   mounted() {
@@ -3357,65 +3541,65 @@ function storedVote(topic, version) {
 
 
 
-FeedbackBarvue_type_script_lang_ts.render = FeedbackBarvue_type_template_id_421ab9e8_render
+FeedbackBarvue_type_script_lang_ts.render = FeedbackBarvue_type_template_id_757e43cf_render
 
 /* harmony default export */ var FeedbackBar = (FeedbackBarvue_type_script_lang_ts);
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/History/HistoryTab.vue?vue&type=template&id=6b228e5c
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/History/HistoryTab.vue?vue&type=template&id=0dec62b8
 
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_1 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_1 = {
   class: "fwdvf-history"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_2 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_2 = {
   class: "fwdvf-history-filters"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_3 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_3 = {
   key: 1
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_4 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_4 = {
   key: 2,
   class: "fwdvf-history-nomatch"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_5 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_5 = {
   key: 3,
   class: "fwdvf-table-scroll"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_6 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_6 = {
   class: "entityTable dataTable fwdvf-table"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_7 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_7 = {
   class: "fwdvf-num"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_8 = ["data-label"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_9 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_8 = ["data-label"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_9 = {
   class: "fwdvf-nowrap"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_10 = ["title"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_11 = ["data-label"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_12 = ["data-label"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_13 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_10 = ["title"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_11 = ["data-label"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_12 = ["data-label"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_13 = {
   key: 0,
   class: "fwdvf-nowrap"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_14 = ["data-label"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_15 = ["data-label"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_16 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_14 = ["data-label"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_15 = ["data-label"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_16 = {
   class: "fwdvf-nowrap"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_17 = ["title"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_18 = ["data-label"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_19 = ["aria-expanded", "onClick"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_20 = ["onClick"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_21 = ["onClick"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_22 = ["data-label"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_23 = ["title"];
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_24 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_17 = ["title"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_18 = ["data-label"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_19 = ["aria-expanded", "onClick"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_20 = ["onClick"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_21 = ["onClick"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_22 = ["data-label"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_23 = ["title"];
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_24 = {
   key: 0,
   class: "fwdvf-details"
 };
-const HistoryTabvue_type_template_id_6b228e5c_hoisted_25 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_25 = {
   colspan: "7"
 };
-const _hoisted_26 = {
+const HistoryTabvue_type_template_id_0dec62b8_hoisted_26 = {
   key: 0
 };
 const _hoisted_27 = {
@@ -3438,17 +3622,17 @@ const _hoisted_33 = {
 };
 const _hoisted_34 = ["value"];
 const _hoisted_35 = ["value"];
-function HistoryTabvue_type_template_id_6b228e5c_render(_ctx, _cache, $props, $setup, $data, $options) {
+function HistoryTabvue_type_template_id_0dec62b8_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Field = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Field");
   const _component_ActivityIndicator = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("ActivityIndicator");
   const _component_Alert = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Alert");
   const _component_RecalculateReports = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("RecalculateReports");
   const _component_ContentBlock = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("ContentBlock");
   const _component_MatomoDialog = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("MatomoDialog");
-  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", HistoryTabvue_type_template_id_6b228e5c_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_ContentBlock, {
+  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", HistoryTabvue_type_template_id_0dec62b8_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_ContentBlock, {
     "content-title": _ctx.translate('FeinwerkDeleteVisitsFilter_HistoryTitle')
   }, {
-    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", HistoryTabvue_type_template_id_6b228e5c_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
+    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", HistoryTabvue_type_template_id_0dec62b8_hoisted_2, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Field, {
       uicontrol: "select",
       name: "fwdvf-filter-status",
       title: _ctx.translate('FeinwerkDeleteVisitsFilter_FilterStatus'),
@@ -3480,61 +3664,61 @@ function HistoryTabvue_type_template_id_6b228e5c_render(_ctx, _cache, $props, $s
     }, {
       default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.error), 1)]),
       _: 1
-    })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), !_ctx.loading && !_ctx.error && _ctx.jobs.length === 0 && !_ctx.filtered ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", HistoryTabvue_type_template_id_6b228e5c_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_HistoryEmpty')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), !_ctx.loading && !_ctx.error && _ctx.jobs.length === 0 && _ctx.filtered ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", HistoryTabvue_type_template_id_6b228e5c_hoisted_4, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_HistoryNoMatch')) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
+    })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), !_ctx.loading && !_ctx.error && _ctx.jobs.length === 0 && !_ctx.filtered ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", HistoryTabvue_type_template_id_0dec62b8_hoisted_3, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_HistoryEmpty')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), !_ctx.loading && !_ctx.error && _ctx.jobs.length === 0 && _ctx.filtered ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", HistoryTabvue_type_template_id_0dec62b8_hoisted_4, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_HistoryNoMatch')) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
       type: "button",
       class: "btn btn-outline",
       onClick: _cache[3] || (_cache[3] = $event => _ctx.showAll())
-    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_FilterShowAll')), 1)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.jobs.length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", HistoryTabvue_type_template_id_6b228e5c_hoisted_5, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("table", HistoryTabvue_type_template_id_6b228e5c_hoisted_6, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("thead", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnCreated')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnWebsites')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnDateRange')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnStatus')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", HistoryTabvue_type_template_id_6b228e5c_hoisted_7, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnDeleted')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnActions')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnSegment')), 1)])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tbody", null, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.jobs, job => {
+    }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_FilterShowAll')), 1)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.jobs.length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", HistoryTabvue_type_template_id_0dec62b8_hoisted_5, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("table", HistoryTabvue_type_template_id_0dec62b8_hoisted_6, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("thead", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnCreated')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnWebsites')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnDateRange')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnStatus')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", HistoryTabvue_type_template_id_0dec62b8_hoisted_7, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnDeleted')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnActions')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("th", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ColumnSegment')), 1)])]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tbody", null, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.jobs, job => {
       return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
         key: job.idjob
       }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("tr", null, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
         "data-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnCreated')
-      }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", HistoryTabvue_type_template_id_6b228e5c_hoisted_9, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.formatUtc(job.created_at)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
+      }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", HistoryTabvue_type_template_id_0dec62b8_hoisted_9, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.formatUtc(job.created_at)), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
         class: "fwdvf-sub",
         title: _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnBy')
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.byText(job)), 9, HistoryTabvue_type_template_id_6b228e5c_hoisted_10)], 8, HistoryTabvue_type_template_id_6b228e5c_hoisted_8), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.byText(job)), 9, HistoryTabvue_type_template_id_0dec62b8_hoisted_10)], 8, HistoryTabvue_type_template_id_0dec62b8_hoisted_8), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
         class: "fwdvf-sites-cell",
         "data-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnWebsites')
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.sitesText(job.idsites, _ctx.siteNames, _ctx.allIds)), 9, HistoryTabvue_type_template_id_6b228e5c_hoisted_11), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.sitesText(job.idsites, _ctx.siteNames, _ctx.allIds)), 9, HistoryTabvue_type_template_id_0dec62b8_hoisted_11), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
         class: "fwdvf-range-cell",
         "data-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnDateRange')
       }, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.dateRangeParts(job.date_from, job.date_to), (part, index) => {
         return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
           key: index
-        }, [part.date ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("span", HistoryTabvue_type_template_id_6b228e5c_hoisted_13, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(part.text), 1)) : (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
+        }, [part.date ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("span", HistoryTabvue_type_template_id_0dec62b8_hoisted_13, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(part.text), 1)) : (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
           key: 1
         }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(part.text), 1)], 64))], 64);
-      }), 128))], 8, HistoryTabvue_type_template_id_6b228e5c_hoisted_12), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+      }), 128))], 8, HistoryTabvue_type_template_id_0dec62b8_hoisted_12), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
         "data-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnStatus')
       }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
         class: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["normalizeClass"])(`fwdvf-status fwdvf-status-${job.status}`)
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.statusLabel(job.status)), 3)], 8, HistoryTabvue_type_template_id_6b228e5c_hoisted_14), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.statusLabel(job.status)), 3)], 8, HistoryTabvue_type_template_id_0dec62b8_hoisted_14), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
         class: "fwdvf-num",
         "data-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnDeleted')
-      }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", HistoryTabvue_type_template_id_6b228e5c_hoisted_16, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.formatCount(job.deleted_visits)), 1), _ctx.durationText(job) !== '-' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("span", {
+      }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", HistoryTabvue_type_template_id_0dec62b8_hoisted_16, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.formatCount(job.deleted_visits)), 1), _ctx.durationText(job) !== '-' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("span", {
         key: 0,
         class: "fwdvf-sub fwdvf-nowrap",
         title: _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnDuration')
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.durationText(job)), 9, HistoryTabvue_type_template_id_6b228e5c_hoisted_17)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)], 8, HistoryTabvue_type_template_id_6b228e5c_hoisted_15), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.durationText(job)), 9, HistoryTabvue_type_template_id_0dec62b8_hoisted_17)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)], 8, HistoryTabvue_type_template_id_0dec62b8_hoisted_15), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
         class: "fwdvf-actions",
         "data-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnActions')
       }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("a", {
         href: "",
         "aria-expanded": _ctx.isExpanded(job.idjob) ? 'true' : 'false',
         onClick: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withModifiers"])($event => _ctx.toggle(job.idjob), ["prevent"])
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_Details')), 9, HistoryTabvue_type_template_id_6b228e5c_hoisted_19), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("a", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_Details')), 9, HistoryTabvue_type_template_id_0dec62b8_hoisted_19), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("a", {
         href: "",
         onClick: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withModifiers"])($event => _ctx.useTemplate(job), ["prevent"])
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_UseAsTemplate')), 9, HistoryTabvue_type_template_id_6b228e5c_hoisted_20), job.status === 'failed' && _ctx.retrying.indexOf(job.idjob) === -1 ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_UseAsTemplate')), 9, HistoryTabvue_type_template_id_0dec62b8_hoisted_20), job.status === 'failed' && _ctx.retrying.indexOf(job.idjob) === -1 ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("a", {
         key: 0,
         href: "",
         onClick: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withModifiers"])($event => _ctx.askRetry(job), ["prevent"])
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_RetryJob')), 9, HistoryTabvue_type_template_id_6b228e5c_hoisted_21)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)], 8, HistoryTabvue_type_template_id_6b228e5c_hoisted_18), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_RetryJob')), 9, HistoryTabvue_type_template_id_0dec62b8_hoisted_21)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)], 8, HistoryTabvue_type_template_id_0dec62b8_hoisted_18), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", {
         "data-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ColumnSegment')
       }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("code", {
         class: "fwdvf-code fwdvf-segment-cell",
         title: job.segment
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(job.segment), 9, HistoryTabvue_type_template_id_6b228e5c_hoisted_23)], 8, HistoryTabvue_type_template_id_6b228e5c_hoisted_22)]), _ctx.expanded.indexOf(job.idjob) !== -1 ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("tr", HistoryTabvue_type_template_id_6b228e5c_hoisted_24, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", HistoryTabvue_type_template_id_6b228e5c_hoisted_25, [job.segment ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", _hoisted_26, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("strong", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmSegmentLabel')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(' ') + " "), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("code", _hoisted_27, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(job.segment), 1)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_DetailsSteps', _ctx.formatCount(job.batches), _ctx.formatCount(job.invalidated_dates), _ctx.formatCount(job.batch_size))), 1), _ctx.rowsOf(job).length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(job.segment), 9, HistoryTabvue_type_template_id_0dec62b8_hoisted_23)], 8, HistoryTabvue_type_template_id_0dec62b8_hoisted_22)]), _ctx.expanded.indexOf(job.idjob) !== -1 ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("tr", HistoryTabvue_type_template_id_0dec62b8_hoisted_24, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("td", HistoryTabvue_type_template_id_0dec62b8_hoisted_25, [job.segment ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", HistoryTabvue_type_template_id_0dec62b8_hoisted_26, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("strong", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmSegmentLabel')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(' ') + " "), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("code", _hoisted_27, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(job.segment), 1)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_DetailsSteps', _ctx.formatCount(job.batches), _ctx.formatCount(job.invalidated_dates), _ctx.formatCount(job.batch_size))), 1), _ctx.rowsOf(job).length ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], {
         key: 1
       }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("strong", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_DeletedRows')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("ul", null, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.rowsOf(job), row => {
         return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("li", {
@@ -3585,7 +3769,7 @@ function HistoryTabvue_type_template_id_6b228e5c_render(_ctx, _cache, $props, $s
     _: 1
   }, 8, ["modelValue", "options"])]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/History/HistoryTab.vue?vue&type=template&id=6b228e5c
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/History/HistoryTab.vue?vue&type=template&id=0dec62b8
 
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/History/RecalculateReports.vue?vue&type=template&id=0f16652c
 
@@ -4013,86 +4197,86 @@ const STATUSES = ['queued', 'running', 'held', 'done', 'cancelled', 'failed'];
 
 
 
-HistoryTabvue_type_script_lang_ts.render = HistoryTabvue_type_template_id_6b228e5c_render
+HistoryTabvue_type_script_lang_ts.render = HistoryTabvue_type_template_id_0dec62b8_render
 
 /* harmony default export */ var HistoryTab = (HistoryTabvue_type_script_lang_ts);
-// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Running/RunningJobs.vue?vue&type=template&id=a0bd36fe
+// CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-babel/node_modules/cache-loader/dist/cjs.js??ref--13-0!./node_modules/@vue/cli-plugin-babel/node_modules/thread-loader/dist/cjs.js!./node_modules/babel-loader/lib!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist/templateLoader.js??ref--6!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Running/RunningJobs.vue?vue&type=template&id=baf264ca
 
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_1 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_1 = {
   class: "fwdvf-running"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_2 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_2 = {
   class: "fwdvf-results",
   "aria-live": "polite"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_3 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_3 = {
   class: "fwdvf-result"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_4 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_4 = {
   class: "fwdvf-result-text"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_5 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_5 = {
   key: 0
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_6 = ["onClick"];
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_7 = ["aria-label", "title", "onClick"];
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_8 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_6 = ["onClick"];
+const RunningJobsvue_type_template_id_baf264ca_hoisted_7 = ["aria-label", "title", "onClick"];
+const RunningJobsvue_type_template_id_baf264ca_hoisted_8 = /*#__PURE__*/Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
   "aria-hidden": "true"
 }, "×", -1);
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_9 = [RunningJobsvue_type_template_id_a0bd36fe_hoisted_8];
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_10 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_9 = [RunningJobsvue_type_template_id_baf264ca_hoisted_8];
+const RunningJobsvue_type_template_id_baf264ca_hoisted_10 = {
   class: "fwdvf-running-head"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_11 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_11 = {
   class: "fwdvf-running-heading"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_12 = ["disabled", "onClick"];
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_13 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_12 = ["disabled", "onClick"];
+const RunningJobsvue_type_template_id_baf264ca_hoisted_13 = {
   class: "fwdvf-muted"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_14 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_14 = {
   key: 0,
   class: "fwdvf-muted"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_15 = ["title"];
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_16 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_15 = ["title"];
+const RunningJobsvue_type_template_id_baf264ca_hoisted_16 = {
   key: 1,
   class: "fwdvf-muted"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_17 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_17 = {
   key: 1,
   class: "fwdvf-hint"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_18 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_18 = {
   class: "fwdvf-hint"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_19 = {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_19 = {
   class: "ui-confirm fwdvf-dialog"
 };
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_20 = ["value"];
-const RunningJobsvue_type_template_id_a0bd36fe_hoisted_21 = ["value"];
-function RunningJobsvue_type_template_id_a0bd36fe_render(_ctx, _cache, $props, $setup, $data, $options) {
+const RunningJobsvue_type_template_id_baf264ca_hoisted_20 = ["value"];
+const RunningJobsvue_type_template_id_baf264ca_hoisted_21 = ["value"];
+function RunningJobsvue_type_template_id_baf264ca_render(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Alert = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Alert");
   const _component_OpenInTime = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("OpenInTime");
   const _component_Progressbar = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("Progressbar");
   const _component_ContentBlock = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("ContentBlock");
   const _component_MatomoDialog = Object(external_commonjs_vue_commonjs2_vue_root_Vue_["resolveComponent"])("MatomoDialog");
-  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", RunningJobsvue_type_template_id_a0bd36fe_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_a0bd36fe_hoisted_2, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.results, job => {
+  return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", RunningJobsvue_type_template_id_baf264ca_hoisted_1, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_baf264ca_hoisted_2, [(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])(external_commonjs_vue_commonjs2_vue_root_Vue_["Fragment"], null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["renderList"])(_ctx.results, job => {
     return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
       key: job.idjob,
       severity: _ctx.resultSeverity(job)
     }, {
-      default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_a0bd36fe_hoisted_3, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", RunningJobsvue_type_template_id_a0bd36fe_hoisted_4, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("strong", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.outcomeText(job)), 1), _ctx.changesReports(job) ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("span", RunningJobsvue_type_template_id_a0bd36fe_hoisted_5, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.reportsText(_ctx.reportsByCronOnly)), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
+      default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_baf264ca_hoisted_3, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", RunningJobsvue_type_template_id_baf264ca_hoisted_4, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("strong", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.outcomeText(job)), 1), _ctx.changesReports(job) ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("span", RunningJobsvue_type_template_id_baf264ca_hoisted_5, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.reportsText(_ctx.reportsByCronOnly)), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
         type: "button",
         class: "btn btn-outline fwdvf-result-history",
         onClick: $event => _ctx.$emit('show-history', job.idjob)
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ResultShowInHistory')), 9, RunningJobsvue_type_template_id_a0bd36fe_hoisted_6), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_ResultShowInHistory')), 9, RunningJobsvue_type_template_id_baf264ca_hoisted_6), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
         type: "button",
         class: "fwdvf-result-dismiss",
         "aria-label": _ctx.translate('FeinwerkDeleteVisitsFilter_ResultDismiss'),
         title: _ctx.translate('FeinwerkDeleteVisitsFilter_ResultDismiss'),
         onClick: $event => _ctx.dismiss(job.idjob)
-      }, RunningJobsvue_type_template_id_a0bd36fe_hoisted_9, 8, RunningJobsvue_type_template_id_a0bd36fe_hoisted_7)])]),
+      }, RunningJobsvue_type_template_id_baf264ca_hoisted_9, 8, RunningJobsvue_type_template_id_baf264ca_hoisted_7)])]),
       _: 2
     }, 1032, ["severity"]);
   }), 128)), _ctx.openReports && _ctx.results.some(_ctx.changesReports) ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
@@ -4111,20 +4295,20 @@ function RunningJobsvue_type_template_id_a0bd36fe_render(_ctx, _cache, $props, $
       return Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("div", {
         key: job.idjob,
         class: "fwdvf-running-job"
-      }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_a0bd36fe_hoisted_10, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h3", RunningJobsvue_type_template_id_a0bd36fe_hoisted_11, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_RunningJob', job.idjob)) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
+      }, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_baf264ca_hoisted_10, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h3", RunningJobsvue_type_template_id_baf264ca_hoisted_11, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_RunningJob', job.idjob)) + " ", 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("span", {
         class: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["normalizeClass"])(`fwdvf-status fwdvf-status-${job.status}`)
       }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.statusLabel(job.status)), 3)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("button", {
         type: "button",
         class: "btn btn-outline fwdvf-cancel",
         disabled: _ctx.cancelling.indexOf(job.idjob) !== -1,
         onClick: $event => _ctx.askCancel(job.idjob)
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CancelJob')), 9, RunningJobsvue_type_template_id_a0bd36fe_hoisted_12)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", RunningJobsvue_type_template_id_a0bd36fe_hoisted_13, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.sitesText(job.idsites, _ctx.siteNames, _ctx.allIds)) + " · " + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.dateRangeText(job.date_from, job.date_to)), 1), job.segment ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", RunningJobsvue_type_template_id_a0bd36fe_hoisted_14, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("code", {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CancelJob')), 9, RunningJobsvue_type_template_id_baf264ca_hoisted_12)]), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", RunningJobsvue_type_template_id_baf264ca_hoisted_13, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.sitesText(job.idsites, _ctx.siteNames, _ctx.allIds)) + " · " + Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.dateRangeText(job.date_from, job.date_to)), 1), job.segment ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", RunningJobsvue_type_template_id_baf264ca_hoisted_14, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("code", {
         class: "fwdvf-code fwdvf-segment-cell",
         title: job.segment
-      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(job.segment), 9, RunningJobsvue_type_template_id_a0bd36fe_hoisted_15)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Progressbar, {
+      }, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(job.segment), 9, RunningJobsvue_type_template_id_baf264ca_hoisted_15)])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_Progressbar, {
         progress: _ctx.progressOf(job),
         label: _ctx.labelOf(job)
-      }, null, 8, ["progress", "label"]), _ctx.detailsOf(job) ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", RunningJobsvue_type_template_id_a0bd36fe_hoisted_16, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.detailsOf(job)), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), job.status === 'held' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
+      }, null, 8, ["progress", "label"]), _ctx.detailsOf(job) ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", RunningJobsvue_type_template_id_baf264ca_hoisted_16, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.detailsOf(job)), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), job.status === 'held' ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createBlock"])(_component_Alert, {
         key: 2,
         severity: "warning"
       }, {
@@ -4143,7 +4327,7 @@ function RunningJobsvue_type_template_id_a0bd36fe_render(_ctx, _cache, $props, $
     }, {
       default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createTextVNode"])(Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.connectionErrorText), 1)]),
       _: 1
-    })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.state.busy && !_ctx.anyStalled ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", RunningJobsvue_type_template_id_a0bd36fe_hoisted_17, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_BusyHint')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", RunningJobsvue_type_template_id_a0bd36fe_hoisted_18, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.backgroundHint), 1)]),
+    })) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), _ctx.state.busy && !_ctx.anyStalled ? (Object(external_commonjs_vue_commonjs2_vue_root_Vue_["openBlock"])(), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementBlock"])("p", RunningJobsvue_type_template_id_baf264ca_hoisted_17, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_BusyHint')), 1)) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("p", RunningJobsvue_type_template_id_baf264ca_hoisted_18, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.backgroundHint), 1)]),
     _: 1
   }, 8, ["content-title"])) : Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createCommentVNode"])("", true), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createVNode"])(_component_MatomoDialog, {
     modelValue: _ctx.confirmOpen,
@@ -4153,19 +4337,19 @@ function RunningJobsvue_type_template_id_a0bd36fe_render(_ctx, _cache, $props, $
     },
     onYes: _cache[1] || (_cache[1] = $event => _ctx.cancel())
   }, {
-    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_a0bd36fe_hoisted_19, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h2", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CancelJobConfirm')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
+    default: Object(external_commonjs_vue_commonjs2_vue_root_Vue_["withCtx"])(() => [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("div", RunningJobsvue_type_template_id_baf264ca_hoisted_19, [Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("h2", null, Object(external_commonjs_vue_commonjs2_vue_root_Vue_["toDisplayString"])(_ctx.translate('FeinwerkDeleteVisitsFilter_CancelJobConfirm')), 1), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
       type: "button",
       role: "yes",
       value: _ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmCancelYes')
-    }, null, 8, RunningJobsvue_type_template_id_a0bd36fe_hoisted_20), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
+    }, null, 8, RunningJobsvue_type_template_id_baf264ca_hoisted_20), Object(external_commonjs_vue_commonjs2_vue_root_Vue_["createElementVNode"])("input", {
       type: "button",
       role: "no",
       value: _ctx.translate('FeinwerkDeleteVisitsFilter_ConfirmCancelNo')
-    }, null, 8, RunningJobsvue_type_template_id_a0bd36fe_hoisted_21)])]),
+    }, null, 8, RunningJobsvue_type_template_id_baf264ca_hoisted_21)])]),
     _: 1
   }, 8, ["modelValue", "options"])]);
 }
-// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Running/RunningJobs.vue?vue&type=template&id=a0bd36fe
+// CONCATENATED MODULE: ./plugins/FeinwerkDeleteVisitsFilter/vue/src/Running/RunningJobs.vue?vue&type=template&id=baf264ca
 
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-typescript/node_modules/cache-loader/dist/cjs.js??ref--15-0!./node_modules/babel-loader/lib!./node_modules/@vue/cli-plugin-typescript/node_modules/ts-loader??ref--15-2!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Running/RunningJobs.vue?vue&type=script&lang=ts
 /*!
@@ -4356,7 +4540,7 @@ function RunningJobsvue_type_template_id_a0bd36fe_render(_ctx, _cache, $props, $
 
 
 
-RunningJobsvue_type_script_lang_ts.render = RunningJobsvue_type_template_id_a0bd36fe_render
+RunningJobsvue_type_script_lang_ts.render = RunningJobsvue_type_template_id_baf264ca_render
 
 /* harmony default export */ var RunningJobs = (RunningJobsvue_type_script_lang_ts);
 // CONCATENATED MODULE: ./node_modules/@vue/cli-plugin-typescript/node_modules/cache-loader/dist/cjs.js??ref--15-0!./node_modules/babel-loader/lib!./node_modules/@vue/cli-plugin-typescript/node_modules/ts-loader??ref--15-2!./node_modules/@vue/cli-service/node_modules/cache-loader/dist/cjs.js??ref--1-0!./node_modules/@vue/cli-service/node_modules/vue-loader-v16/dist??ref--1-1!./plugins/FeinwerkDeleteVisitsFilter/vue/src/Manage/Manage.vue?vue&type=script&lang=ts
@@ -4410,6 +4594,10 @@ RunningJobsvue_type_script_lang_ts.render = RunningJobsvue_type_template_id_a0bd
     rawDataFirstDay: {
       type: String,
       default: null
+    },
+    fastCopy: {
+      type: Boolean,
+      required: true
     },
     feedback: {
       type: Object,

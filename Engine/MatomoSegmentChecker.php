@@ -14,10 +14,32 @@ use Piwik\Segment;
 
 class MatomoSegmentChecker implements SegmentChecker
 {
-    public function check(string $segment, int $idSite): ?string
+    public function __construct(private SegmentContext $context)
+    {
+    }
+
+    /**
+     * All websites at once first, a matter of milliseconds: Matomo then knows only the segments that every one of them
+     * has. The others (custom dimensions, which can differ from website to website) and the errors take a look at each.
+     */
+    public function check(string $segment, array $idSites): array
+    {
+        if (count($idSites) > 1 && $this->error($segment, $idSites) === null) {
+            return [];
+        }
+        $errors = [];
+        foreach ($idSites as $idSite) {
+            $errors[$idSite] = $this->error($segment, [$idSite]);
+        }
+
+        return array_filter($errors, static fn(?string $error): bool => $error !== null);
+    }
+
+    /** @param int[] $idSites */
+    private function error(string $segment, array $idSites): ?string
     {
         try {
-            $parsed = MatomoSegment::create($segment, [$idSite]);
+            $parsed = $this->context->forSites($idSites, static fn(): Segment => MatomoSegment::create($segment, $idSites));
         } catch (\LengthException $e) {
             return Piwik::translate('FeinwerkDeleteVisitsFilter_ErrorSegmentTooLong', [Segment::SEGMENT_TRUNCATE_LIMIT]);
         } catch (\Exception $e) {

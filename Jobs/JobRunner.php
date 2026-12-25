@@ -44,6 +44,8 @@ final class JobRunner
     private const PAUSED = 'paused';       // time budget used up
     private const LOCK_LOST = 'lock_lost'; // someone else may run now: stop immediately
 
+    private MatchCounter $counter;
+
     public function __construct(
         private JobRepository $jobs,
         private VisitSource $source,
@@ -57,6 +59,7 @@ final class JobRunner
         private DatabaseConnection $connection,
         private int $windowSize = VisitFinder::WINDOW_SIZE
     ) {
+        $this->counter = new MatchCounter($source, $clock, $windowSize);
     }
 
     /**
@@ -98,17 +101,13 @@ final class JobRunner
     private function process(Job $job, ?int $deadline, ?callable $onProgress): string
     {
         // Only real work (a deleted batch or a scanned window) counts against the deadline check, so every call
-        // makes progress even if counting alone used up the budget.
+        // makes progress.
         $didWork = false;
         try {
             if ($job->estimatedVisits === null) {
-                $estimate = $this->estimate($job);
-                if ($estimate === null) {
-                    return self::LOCK_LOST; // nothing persisted: the new lock holder starts over
-                }
-                $job->estimatedVisits = $estimate;
-                if (!$this->saveProgress($job)) {
-                    return self::FINISHED;
+                $outcome = $this->estimate($job, $deadline);
+                if ($outcome !== null) {
+                    return $outcome;
                 }
             }
             // Checked on every call, not only after counting: a crash between saving the estimate and holding the
@@ -220,23 +219,41 @@ final class JobRunner
     }
 
     /**
-     * @return int|null null when the lock was lost while counting
+     * Counts what the deletion will take, for its progress: in steps, at least one per call, so that a call stays within
+     * its time and the next one goes on from there.
+     *
+     * @return string|null an outcome of process() to return, null to go on with the job
      */
-    private function estimate(Job $job): ?int
+    private function estimate(Job $job, ?int $deadline): ?string
     {
-        $total = 0;
+        $windows = [];
         foreach ($job->idSites as $idSite) {
-            if (!$this->sites->exists($idSite)) {
-                continue;
-            }
-            $window = self::window($job, $this->sites->timezone($idSite));
-            $total += (int) $this->retrying(fn() => $this->source->count($idSite, $job->segment, $window));
-            if (!$this->extendLock()) {
-                return null;
+            if ($this->sites->exists($idSite)) {
+                $windows[$idSite] = self::window($job, $this->sites->timezone($idSite));
             }
         }
+        $counting = $job->progress->counting ??= new CountProgress();
+        if ($job->heartbeatAt !== null) {
+            $this->counter->askedAfter($counting, $this->clock->now() - (int) strtotime($job->heartbeatAt . ' UTC'));
+        }
+        do {
+            $done = $this->retrying(fn() => $this->counter->step($counting, $windows, $job->segment));
+            if (!$this->extendLock()) {
+                return self::LOCK_LOST; // this step is not saved: the new lock holder repeats it
+            }
+            if ($done) {
+                $job->estimatedVisits = $counting->total();
+                $job->progress->counting = null;
+            }
+            if (!$this->saveProgress($job)) {
+                return self::FINISHED;
+            }
+            if ($this->deadlineReached($deadline)) {
+                return self::PAUSED;
+            }
+        } while (!$done);
 
-        return $total;
+        return null;
     }
 
     /**

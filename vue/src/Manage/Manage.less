@@ -65,6 +65,7 @@
     border-radius: 10px;
     font-size: 12px;
     font-weight: normal;
+    white-space: nowrap;
     .fwdvf-status-colours(@fwdvf-status-neutral-bg, @fwdvf-status-neutral-fg,
       @fwdvf-status-neutral-bg-dark, @fwdvf-status-neutral-fg-dark);
   }
@@ -130,7 +131,7 @@
       font-weight: bold;
     }
 
-    // Matomo 5.0 has no global focus outline: keyboard users see which tab has the focus.
+    // Matomo's own frame, with the lighter colour of this page in dark mode.
     &:focus-visible {
       outline: 2px solid @fwdvf-focus-ring;
       outline-offset: -2px;
