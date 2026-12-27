@@ -22,7 +22,7 @@ final class EngineCopy implements FastCopy
     private const MAX_WEBSITES = 50;
     /** seconds for the whole check: web servers often give up after 60 */
     private const SECONDS = 50;
-    /** seconds of them for finding the copy of all websites; for days still running it may first fetch what is new */
+    /** after so many of them no further website is looked for: the copy may first fetch what is new or was recorded late */
     private const SECONDS_TO_FIND = 15;
     /** for days still running: seconds the copy may be behind */
     private const OLDEST = 600;
@@ -33,7 +33,8 @@ final class EngineCopy implements FastCopy
         private LoggerInterface $logger,
         private Clock $clock,
         private string $plugin = 'FeinwerkDataEngine',
-        private string $door = 'Piwik\\Plugins\\FeinwerkDataEngine\\DataEngine'
+        private string $door = 'Piwik\\Plugins\\FeinwerkDataEngine\\DataEngine',
+        private string $manner = 'Piwik\\Plugins\\FeinwerkDataEngine\\Asking\\Manner'
     ) {
     }
 
@@ -64,11 +65,19 @@ final class EngineCopy implements FastCopy
                 }
             }
             $start = $this->clock->now();
+            // newer versions fetch what was recorded late before they answer; the null of an older one is the usual manner
+            $findsLate = method_exists($this->manner, 'forPagesWithLateVisits');
+            $manner = $findsLate ? ($this->manner)::forPagesWithLateVisits() : null;
             $sources = [];
             $asOf = PHP_INT_MAX;
             foreach ($windows as $idSite => $window) {
-                $source = ($this->door)::source($idSite, $window->fromUtc, self::lastSecond($window), self::TABLES);
-                if ($source === null || $this->clock->now() - $start > self::SECONDS_TO_FIND) {
+                if ($this->clock->now() - $start > self::SECONDS_TO_FIND) {
+                    return null;
+                }
+                $source = ($this->door)::source($idSite, $window->fromUtc, self::lastSecond($window), self::TABLES, $manner);
+                if ($source === null) {
+                    $this->stopWhenBusy();
+
                     return null;
                 }
                 $sources[$idSite] = $source;
@@ -79,11 +88,26 @@ final class EngineCopy implements FastCopy
                 return null;
             }
 
-            return new EngineMatches($sources, $asOf, $start + self::SECONDS, $this->finder, $this->clock, $this->logger);
+            return new EngineMatches($sources, $asOf, $start + self::SECONDS, $findsLate, $this->finder, $this->clock, $this->logger);
+        } catch (FastCopyBusy $e) {
+            throw $e;
         } catch (\Throwable $e) {
             self::log($this->logger, $e);
 
             return null;
+        }
+    }
+
+    /**
+     * The search for late visits needs a free place, like a question.
+     *
+     * @throws FastCopyBusy when Matomo's tables should not answer instead
+     */
+    private function stopWhenBusy(): void
+    {
+        $refusal = ($this->door)::refusal();
+        if ($refusal !== null && !$refusal->reason->leavesTodaysPath()) {
+            throw new FastCopyBusy((string) $refusal->text());
         }
     }
 

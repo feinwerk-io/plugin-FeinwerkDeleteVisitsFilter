@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.5.1
+
+- Installing the Feinwerk Connector from this plugin's page: when the download brings no file, the installation stops with a message, and the page shows how to install the connector by hand.
+- When the installation fails for another reason, for example because a firewall keeps Matomo from its Marketplace, the page shows Matomo's message and the steps by hand, too, with a link to the plugins page and a note on the connection the connector needs. Screen readers start at the message.
+- When copying the connector's files fails, for example because the disk is full, the page removes the incomplete connector again. Before, it could offer to activate it, and Matomo's pages then stopped working. A second click waits for the first installation instead of starting another one beside it.
+- The command for the command line on that page has a copy button and is shown in full on phones, and the page says that one of the two download sources is enough.
+- The texts of the step-by-step check behind "Check matches" are now translated in all 29 languages. Before, 24 of them showed these texts in English.
+- The links in the tips below the admin page and in Matomo's reports are easier to tap, and the frame around a link that has the keyboard focus is easier to see in dark mode.
+
 ## 6.5.0
 
 - **Custom dimensions, please check earlier deletions:** with versions up to 6.4.0 a deletion started on the admin page could take too many visits when all of this came together: the segment had a condition "is not" or "does not contain" on a custom dimension; another website was selected in Matomo than the one you deleted from; and the dimension with this number is an action dimension on the website you deleted from, but a visit dimension on the selected one. Then visits that had the excluded value on one page and not on another were deleted as well. The number and the sample shown before deleting already included them. A deletion created on the console or through the API could be affected as well, if a page open in Matomo (this plugin's admin page or the Visits Log with the delete button) carried it on; then more visits were deleted than the number shown before. Deletions that ran on the console from start to end were not affected. Now the custom dimensions of the website you delete from always apply, and a segment is no longer refused because the selected website does not have the dimension.
