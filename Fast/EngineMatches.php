@@ -28,11 +28,13 @@ final class EngineMatches implements FastMatches
      * @param array<int, object> $sources per website ID
      * @param int $asOf Unix time up to which all of them have everything
      * @param int $until Unix time at which the check has to be over
+     * @param bool $findsLate the copy has fetched what was recorded late, except for the hour before $asOf
      */
     public function __construct(
         private array $sources,
         private int $asOf,
         private int $until,
+        private bool $findsLate,
         private VisitFinder $finder,
         private Clock $clock,
         private LoggerInterface $logger
@@ -46,7 +48,9 @@ final class EngineMatches implements FastMatches
 
     public function count(int $idSite, string $segment, DateWindow $window): int
     {
-        $this->requireSameVisits($idSite, $window);
+        if (!$this->findsLate) {
+            $this->requireSameVisits($idSite, $window);
+        }
         [$sql, $bind] = $this->finder->matchingIdsQuery($idSite, $segment, $window);
 
         return (int) ($this->ask($idSite, 'SELECT COUNT(DISTINCT q.idvisit) AS cnt FROM (' . $sql . ') q', $bind)[0]['cnt'] ?? 0);
@@ -83,8 +87,9 @@ final class EngineMatches implements FastMatches
     }
 
     /**
-     * Visits recorded late, by a log import for example, may be missing in the copy for hours: then Matomo's tables have to
-     * answer. Visits that were changed since are not noticed here; a deletion is confirmed with an exact count anyway.
+     * Visits recorded late, by a log import for example, may be missing for hours in the copy of an older version: then
+     * Matomo's tables have to answer. Pages added late to an old visit are not noticed here; a deletion is confirmed with an
+     * exact count anyway.
      */
     private function requireSameVisits(int $idSite, DateWindow $window): void
     {

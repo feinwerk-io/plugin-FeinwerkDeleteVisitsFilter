@@ -21,6 +21,7 @@ interface FastCopy
      * Null when the copy does not have all of these websites and days: Matomo's tables answer then.
      *
      * @param array<int, DateWindow> $windows the days per website ID
+     * @throws FastCopyBusy
      */
     public function matches(array $windows): ?FastMatches;
 }

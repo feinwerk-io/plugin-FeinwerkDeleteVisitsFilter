@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.5.1
+
+- Installing the Feinwerk Connector from this plugin's page: when the download brings no file, the installation stops with a message, and the page shows how to install the connector by hand.
+- When the installation fails for another reason, for example because a firewall keeps Matomo from its Marketplace, the page shows Matomo's message and the steps by hand, too, with a link to the plugins page and a note on the connection the connector needs. Screen readers start at the message.
+- When copying the connector's files fails, for example because the disk is full, the page removes the incomplete connector again. Before, it could offer to activate it, and Matomo's pages then stopped working. A second click waits for the first installation instead of starting another one beside it.
+- The command for the command line on that page has a copy button and is shown in full on phones, and the page says that one of the two download sources is enough.
+- The texts of the step-by-step check behind "Check matches" are now translated in all 29 languages. Before, 24 of them showed these texts in English.
+- The links in the tips below the admin page and in Matomo's reports are easier to tap, and the frame around a link that has the keyboard focus is easier to see in dark mode.
+
 ## 5.5.0
 
 - **Requires Matomo 5.12 or newer.** On Matomo 5.1 to 5.11 version 5.4.0 stays installed and keeps working.
